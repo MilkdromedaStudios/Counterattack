@@ -1,5 +1,5 @@
 --[=[
-    GAME MODE — COUNTERATTACK
+    GAME MODE — THE ULTIMATE SHOWDOWN
 
     The single place the whole ruleset is configured. Every other system reads from here
     instead of hardcoding numbers, so the game can be retuned from one file.
@@ -13,7 +13,7 @@
 
     THREE MODES, TWO SWITCHES
     -------------------------
-      Enabled = true,  UseRounds = true    Counterattack. Rounds and an intermission.
+      Enabled = true,  UseRounds = true    The Ultimate Showdown. Rounds and an intermission.
                                            This is the game. <-- YOU ARE HERE
 
       Enabled = true,  UseRounds = false   Open arena. No rounds; a PLAY button drops you
@@ -33,10 +33,10 @@ local GameMode = {
         Everything player-facing reads from here — the HUD, the round banners, the
         changelog, the credits. Change this one string and the whole game is rebranded.
     ]=]
-    Name = "COUNTERATTACK",
+    Name = "THE ULTIMATE SHOWDOWN",
 
     --- Short line shown under the name on banners and menus.
-    Tagline = "Ten monsters. One arena. No survivors.",
+    Tagline = "Legends collide. One arena. One champion.",
 
     --- Master switch. `false` restores the classic Killer vs Survivors game.
     Enabled = true,
@@ -188,7 +188,7 @@ function GameMode:Init()
     end
 
     if GameMode.Config.SoloInStudio and RunService:IsStudio() then
-        print("[Counterattack] Studio session — one player is enough to start a round. (GameMode.Config.SoloInStudio)")
+        print("[The Ultimate Showdown] Studio session — one player is enough to start a round. (GameMode.Config.SoloInStudio)")
     end
 
     -- Both of these exist in the original engine but are never initialised anywhere,

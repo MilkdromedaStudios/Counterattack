@@ -1,0 +1,34 @@
+# Run from the repository root with Python 3. No external packages needed.
+import json,re,xml.etree.ElementTree as ET
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+project=json.loads((root/'showdown-scripts.project.json').read_text())
+fighters={name: config for name,config in project['tree']['ReplicatedStorage']['Characters']['Killers'].items() if isinstance(config,dict) and '$path' in config}
+assert len(fighters)==29
+assert (root/'src/ReplicatedStorage/Characters/Killers/Superman.luau').is_file()
+kinds={'melee','beam','burst','blast','area','dash','car','combo','snare','pull','blind','reveal','guard','parry','speed','stealth','heal','vault'}
+for name, config in fighters.items():
+    source=(root/config['$path']).read_text()
+    moves=re.findall(r'\{"([^"]+)", "([^"]+)", (\d+), (\d+), ([\d.]+)\}',source)
+    assert len(moves)==(5 if name=='Batman' else 4),(name,moves)
+    assert len({m[0] for m in moves})==len(moves)
+    for label,kind,damage,distance,cooldown in moves:
+        assert kind in kinds and float(cooldown)>0,(name,label)
+        assert int(damage)>=0 and int(distance)>=0
+    model=ET.parse(root/'src/ReplicatedStorage/Assets/Characters/Killer'/f'{name}.rbxmx').getroot().find('Item')
+    assert model is not None and model.get('class')=='Model'
+    children=list(model.findall('Item'))
+    by_name={i.findtext('Properties/string[@name="Name"]'):i for i in children}
+    refs={i.get('referent') for i in model.iter('Item')}
+    assert model.findtext('Properties/Ref[@name="PrimaryPart"]')==by_name['HumanoidRootPart'].get('referent')
+    assert by_name['Humanoid'].findtext('Properties/token[@name="RigType"]')=='0'
+    for part in ['Head','Torso','Left Arm','Right Arm','Left Leg','Right Leg','HumanoidRootPart']:
+        assert by_name[part].get('class')=='Part'
+    motors=[i for i in children if i.get('class')=='Motor6D']
+    assert {i.findtext('Properties/string[@name="Name"]') for i in motors}=={'RootJoint','Neck','Right Shoulder','Left Shoulder','Right Hip','Left Hip'}
+    assert len(motors)==6
+    for item in model.iter('Item'):
+        if item.get('class') in {'Motor6D','WeldConstraint'}:
+            assert all(item.findtext(f'Properties/Ref[@name="{p}"]') in refs for p in ('Part0','Part1'))
+    assert not any(i.get('class') in {'Script','LocalScript','ModuleScript'} for i in model.iter('Item'))
+print('29 new fighter definitions and R6 XML structures verified; existing Superman present.')

@@ -11,6 +11,8 @@ local Network = require(ReplicatedStorage.Modules.Network)
 local Types = require(ReplicatedStorage.Classes.Types)
 local Tooltip = require(ReplicatedStorage.Classes.Tooltip)
 local Utils = require(ReplicatedStorage.Modules.Utils)
+local CharacterRegistry = require(ReplicatedStorage.Modules.CharacterRegistry)
+local ShowdownPortrait = require(ReplicatedStorage.Modules.ShowdownPortrait)
 local Sounds = require(ReplicatedStorage.Modules.Sounds)
 local Janitor = require(ReplicatedStorage.Packages.Janitor)
 
@@ -897,6 +899,8 @@ function Inventory.OnCharButtonPress(codeName: string, info: Types.Killer | Type
     if not Inventory.Opened then return end
 
     PreviewInstances.Render.Image = info.Config.Render
+    ShowdownPortrait.Clear(PreviewInstances.Render)
+    if info.Config.ShowdownRoster then ShowdownPortrait.Show(PreviewInstances.Render,Type,codeName) end
     PreviewInstances.Title.Text = info.Config.Name
 
     if Equipped["Equipped"..Type].Value == codeName then
@@ -984,6 +988,7 @@ function Inventory.ReloadContent()
 		Card.Parent = Type == "Killer" and KillerContainer or SurvivorContainer
 		Container.Title.Text = Info.Config.Name
 		Container.CharacterRender.Image = Info.Config.Render
+        if Info.Config.ShowdownRoster then ShowdownPortrait.Show(Container.CharacterRender,Type,name) end
 
         if Info.Config.CardFrame then
             Container.Outline.Image = Info.Config.CardFrame.Image or Container.Outline.Image
@@ -1079,6 +1084,15 @@ function Inventory.ReloadContent()
             end
         end
 
+        -- Free fighters are owned by everyone, even without a Purchased value.
+        local seen={}
+        for _, module in ipairs(Ordered) do seen[module.Name]=true end
+        for _, entry in CharacterRegistry.List(Type) do
+            if entry.Price <= 0 and entry.Character.Config.ShowdownRoster and not seen[entry.ModuleName] then
+                table.insert(Ordered,entry.Module)
+                seen[entry.ModuleName]=true
+            end
+        end
         SortTableByPriceAndName(Ordered)
 
         for _, module in ipairs(Ordered) do
