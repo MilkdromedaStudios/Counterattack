@@ -5,6 +5,22 @@ local AmountTxt = Main:WaitForChild("Amount")
 local CurrentlyInitting = Main:WaitForChild("CurrentlyInitting")
 local Skip = Main:WaitForChild("Skip")
 
+-- Replace the Studio-authored loading logo with a text title without deleting its layout.
+local title = Instance.new("TextLabel")
+title.Name = "ShowdownTitle"
+title.BackgroundColor3 = Color3.fromRGB(20,24,34)
+title.BackgroundTransparency = 0.08
+title.TextColor3 = Color3.fromRGB(255,226,145)
+title.Font = Enum.Font.GothamBlack
+title.Text = "THE ULTIMATE SHOWDOWN"
+title.TextScaled = true
+title.Size = UDim2.fromScale(0.92,0.12)
+title.Position = UDim2.fromScale(0.04,0.02)
+title.ZIndex = 50
+title.Parent = LoadingGui.LoadingScreen
+for _, child in Main:GetDescendants() do
+    if child:IsA("GuiObject") and (child.Name:lower():find("logo") or child.Name:lower():find("gametitle")) then child.Visible = false end
+end
 LoadingGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 
 while not game:IsLoaded() do

@@ -1,0 +1,47 @@
+# The Ultimate Showdown roster update
+
+29 additional fighters plus the existing Superman. New characters use free shop entries, the existing inventory equip flow, and server-side Ability/CombatUtils hooks. Existing roster and mechanics are retained. Models are original stylized R6 geometry with welded props, not downloaded assets. They reuse the engine's R6 locomotion and strike animation; bespoke animation assets are not included. All stats are initial balance values, not playtest-validated.
+
+## Studio sync
+
+1. Back up your existing place. Run `rojo serve default.project.json` to sync only models, then disconnect.
+2. Run `rojo serve showdown-scripts.project.json` to sync only new character modules, shared combat factory, GameMode and loading script, preserving untracked Studio instances. Disconnect afterward.
+3. Set the published experience title and thumbnail in Creator Dashboard; this repo cannot change those settings or baked images. Verify the old logo is hidden on the loading screen.
+4. Open the existing shop, claim free fighters, and equip in inventory. Start a two-client Studio test. Check all four input slots, each ability's cooldown and damage, spawn protection, parry, wall blocking, effects, death, respawn, weather and classic mode. Compare time-to-defeat and adjust stats as needed.
+
+## Roster
+
+- Godzilla: Bite, Tail Sweep, Atomic Breath, Titan Hide
+- Batman: Martial Arts, Batgrenade, Grapnel Gun, Batmobile
+- Shaq: Shaq-Fu, Power Dunk, Screen Block, Fast Break
+- Aaron Carter: Quick Punch, Rhythm Combo, Sidestep, Comeback
+- Abraham Lincoln: Machete, AK-47, Pole Vault, Return Swing
+- Optimus Prime: Steel Fist, Energon Charge, Rescue Pulse, Armor Lock
+- Jackie Chan: Palm Strike, Acrobatic Kick, Deflect, Flurry
+- Indiana Jones: Whip, Sidearm, Whip Trip, Adventure Roll
+- Chuck Norris: Roundhouse Kick, Super Kick, Martial Focus, Roundhouse Storm
+- Gandalf the Grey: Staff Strike, Grey Lightning, Protective Circle, Wizard's Command
+- Gandalf the White: White Staff, White Light, Renewal, Radiant Wave
+- Mr. Rogers: Gentle Strike, Neighborhood Calm, Kindness, Champion's Moment
+- Robocop: Servo Punch, Built-in Blaster, Target Lock, Cyber Armor
+- Terminator: Steel Grip, Integrated Weapon, Targeting Scan, Repair Protocol
+- Captain Kirk: Starfleet Strike, Phaser, Tactical Advance, Command Focus
+- Darth Vader: Lightsaber, Force Push, Force Grip, Force Pull
+- Lo-Pan: Sorcerous Strike, Spirit Bolt, Binding Hex, Mystic Veil
+- Bill S. Preston: Power Chord, Amplifier Wave, Excellent Rhythm, Encore
+- Theodore Logan: Riff Strike, Sonic Riff, Duo Momentum, Encore Wave
+- Spock: Vulcan Strike, Nerve Pinch, Logical Focus, Vulcan Rush
+- The Rock: Wrestling Strike, Rock Bottom, People's Elbow, Ring Toughness
+- Doc Ock: Tentacle Jab, Mechanical Grab, Arm Sweep, Tentacle Vault
+- Hulk Hogan: Big Boot, Leg Drop, Ring Rush, Hulk Up
+- Black Knight: Sword, Armored Lunge, Sword Arc, Armor Brace
+- Benito Mussolini: Basic Strike, Brace, Quick Step, Counter
+- Blue Meanie: Meanie Punch, Blue Pulse, Confusion, Blue Dash
+- Cowboy Curtis: Cowboy Strike, Lasso, Trail Sprint, Rodeo Rush
+- Jambi the Genie: Magic Touch, Wish Bolt, Healing Wish, Genie Flash
+- Care Bears: Bear Hug, Care Bear Stare, Rainbow Wave, Care Shield
+- Superman: existing implementation retained.
+
+## Validation status
+
+Source generation checks validate the roster shape and positive cooldowns. Run Rojo build and `tools/verify-rigs.py` locally; Studio multiplayer playtesting is required. No licensed custom assets or published animation IDs were invented. The historical dictator's depiction uses no political symbols or ideology.

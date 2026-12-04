@@ -1,4 +1,7 @@
-# Counterattack
-An game made with Dysymmetrical asymmetrical game engine.
+# The Ultimate Showdown
 
-Any code copied or used with ought permission will be taken down. 
+A Roblox free-for-all arena game built on the Dysymmetrical engine. The last fighter standing wins.
+
+The Ultimate Showdown roster integrates with the existing shop, inventory, server combat and round system. The original Superman remains playable.
+
+See [setup](COUNTERATTACK_SETUP.md) and [Showdown update](SHOWDOWN.md) for sync and testing instructions.

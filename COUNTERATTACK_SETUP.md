@@ -1,4 +1,4 @@
-# Counterattack — Setup Guide
+# The Ultimate Showdown — Setup Guide
 
 Everything in this repo is done. This is the list of things that have to happen **in Roblox Studio**, because they're models, animations and images — not code.
 
@@ -18,7 +18,7 @@ There are no survivors any more — everyone is a killer, and everyone can hurt 
 
 | `Enabled` | `UseRounds` | What you get |
 |---|---|---|
-| `true` | `true` | **Counterattack.** Rounds and an intermission. This is the game. |
+| `true` | `true` | **The Ultimate Showdown.** Rounds and an intermission. This is the game. |
 | `true` | `false` | Open arena. No rounds; a PLAY button drops you in whenever you like. |
 | `false` | — | The original Dysymmetrical game: one Killer versus a lobby of Survivors. |
 
@@ -108,7 +108,7 @@ Spawn point parts should be **anchored, invisible, non-collidable**, with their 
 
 ### The folder nesting is optional
 
-That tree is the engine's template, and classic Killer-vs-Survivors mode needs it exactly. **Counterattack does not.** It pools every part it can find, so all of these work:
+That tree is the engine's template, and classic Killer-vs-Survivors mode needs it exactly. **The Ultimate Showdown does not.** It pools every part it can find, so all of these work:
 
 ```
 SpawnPoints/Layout1/Killers/Spawn1     <- the template
@@ -122,7 +122,7 @@ Plain Roblox `SpawnLocation` objects anywhere in the map are also picked up as a
 
 ### This matters more than it used to
 
-In Counterattack the spawn picker **pools every spawn part in the layout**, ignoring which role folder it's in, then picks the one furthest from any living fighter. So:
+In The Ultimate Showdown the spawn picker **pools every spawn part in the layout**, ignoring which role folder it's in, then picks the one furthest from any living fighter. So:
 
 - **Make a lot of them.** Twelve to twenty spread across the whole map. The old mode only needed a handful.
 - Both `Killers` and `Survivors` folders get used. You can dump everything in one folder and leave the other empty if you prefer — the code doesn't care.
@@ -246,7 +246,7 @@ Optional. A killer gets a cinematic intro if either:
 - there's a matching module in `ReplicatedStorage/Assets/KillerIntros/<Name>` (2D intro), **or**
 - its `Config.AnimationIDs` has both `KillerRig` and `CameraRig` (3D intro)
 
-With neither, it just shows the name toast, which looks fine. In Counterattack you only ever see the intro for **your own** killer, not one per player.
+With neither, it just shows the name toast, which looks fine. In The Ultimate Showdown you only ever see the intro for **your own** killer, not one per player.
 
 ---
 
@@ -285,7 +285,7 @@ Only `NullexVoyd` is there right now, which is why that's what everyone starts w
 | Symptom | Cause | Fix |
 |---|---|---|
 | Rounds never start | No usable map, no spawn points, or not enough players | Output names which. `MinimumFighters = 1` in `GameMode.luau` lets you test alone |
-| `[Counterattack] Can't start a round` | The map loaded but has no `SpawnPoints` parts, so there's nowhere to put anybody | Add them — see step 3. Without this everyone would spawn at the world origin and fall out of the world |
+| `[The Ultimate Showdown] Can't start a round` | The map loaded but has no `SpawnPoints` parts, so there's nowhere to put anybody | Add them — see step 3. Without this everyone would spawn at the world origin and fall out of the world |
 | You spawn as a yellow-and-blue noob | That killer has no model yet, so it's using the placeholder body | Working as intended — build the rig and it swaps over automatically |
 | Screen fades black then dumps you back in the lobby | Old round-system bug — impossible now, there are no rounds to fail to start | Re-sync. If it somehow persists, send me the Output |
 | Your fighter teleports but the camera stays in the lobby | Fixed. Roblox only attaches the camera by itself to characters made by `LoadCharacter`, and arena fighters are built by hand | `CameraSubjectManager` now owns the camera subject. If it ever comes back, check Output for a `[CameraSubjectManager]` warning |
@@ -333,7 +333,7 @@ rather have a hard ceiling on round length, turn `UseMatchTimer` back on.
 
 ## Restyling the PLAY button
 
-**Counterattack has no PLAY button** — rounds start on their own. This only applies if you switch `GameMode.UseRounds` to `false` and run the open arena instead.
+**The Ultimate Showdown has no PLAY button** — rounds start on their own. This only applies if you switch `GameMode.UseRounds` to `false` and run the open arena instead.
 
 `src/StarterPlayerScripts/UI/PlayButton.luau` builds its UI in code rather than cloning a Studio prefab, so there is nothing to copy out of the example place for it. Edit the `Style` table at the top of that file.
 
@@ -370,7 +370,7 @@ That's the no-rounds version: the map goes up on server start and never comes do
 
 These were pre-existing and are worth knowing about even if you revert:
 
-- **Infinite stamina.** Killers only drained stamina near a character with the `Survivor` role. That role doesn't exist in Counterattack, so everyone had permanent sprint.
+- **Infinite stamina.** Killers only drained stamina near a character with the `Survivor` role. That role doesn't exist in The Ultimate Showdown, so everyone had permanent sprint.
 - **Resistance crashed on hit.** `CommonFunctions.DamagePlayer` did arithmetic on the `NumberValue` instance instead of its `.Value`, throwing an error every time a target with Resistance was hit.
 - **Piercing attacks stopped early.** A multi-hit hitbox that killed its first target bailed out of the whole loop and silently dropped everyone else.
 - **`PreventSlash` did nothing.** Two abilities set it to disarm the basic attack; nothing ever read it.
