@@ -11,6 +11,7 @@ local Utils = require(ReplicatedStorage.Modules.Utils)
 local Network = require(ReplicatedStorage.Modules.Network)
 local Sounds = require(ReplicatedStorage.Modules.Sounds)
 local GameMode = require(ReplicatedStorage.Modules.GameMode)
+local CharacterRegistry = require(ReplicatedStorage.Modules.CharacterRegistry)
 local KillEscalation = require(ReplicatedStorage.Modules.KillEscalation)
 local TimeManager = require(ServerScriptService.Managers.TimeManager)
 local CommonFunctions = require(ServerScriptService.System.CommonFunctions)
@@ -66,6 +67,9 @@ local RoundManager = {
     --- Timestamps (`time()`) marking when a dead player may press PLAY again.
     RespawnLocks = {},
     StopLoop = false,
+    Starting = false,
+    LastMode = nil,
+    ModeRandom = Random.new(),
     CanSpawnKiller = true, --for debugging purposes
     CanInitLMS = true, --for debugging purposes
 }
@@ -101,7 +105,7 @@ function RoundManager:Init()
 
     if GameMode.IsRoundBased() then
         --[=[
-            COUNTERATTACK — rounds with an intermission.
+            THE ULTIMATE SHOWDOWN — rounds with an intermission.
 
             The timings live in `GameMode.Config`, and they're copied into `TimeManager`
             here so there is exactly one place to edit them. `MinimumPlayerAmount` is what
@@ -574,7 +578,18 @@ end
 ]=]
 function RoundManager.StartRound(force: boolean?)
     if GameMode.IsRoundBased() then
-        RoundManager._StartRoyaleRound(force)
+        if RoundManager.Starting or RoundState.Value == "InRound" then return end
+        RoundManager.Starting = true
+        local ok, err = pcall(RoundManager._StartRoyaleRound, force)
+        RoundManager.Starting = false
+        if not ok then
+            warn("[The Ultimate Showdown] Round start failed: "..tostring(err))
+            if RoundState.Value == "InRound" then
+                RoundManager.Callables.EndRound("Draw")
+            else
+                RoundManager.Utils.AbortStart(Utils.Player.GetLoadedPlayers(false))
+            end
+        end
         return
     end
 
@@ -586,7 +601,7 @@ function RoundManager.StartRound(force: boolean?)
 end
 
 --[=[
-    COUNTERATTACK ROUND START
+    THE ULTIMATE SHOWDOWN ROUND START
 
     Everybody in the server who has finished loading is dropped into the arena as their
     equipped Killer, frozen for the intro, then let loose on each other.
@@ -621,7 +636,7 @@ function RoundManager._StartRoyaleRound(force: boolean?)
     -- Bring up a fresh map for this round.
     local Map = MapManager.GetRandomMap()
     if not Map then
-        warn("[Counterattack] Can't start a round — there are no usable maps in `ServerStorage.Maps`.")
+        warn("[The Ultimate Showdown] Can't start a round — there are no usable maps in `ServerStorage.Maps`.")
         Utils.Player.Fade(LoadedPlayers, "Out", 0.6, false)
         RoundManager.Utils.ReturnToIntermission()
         return
@@ -629,13 +644,17 @@ function RoundManager._StartRoyaleRound(force: boolean?)
 
     local SpawnProblem = RoundManager.Utils.DescribeSpawnPointProblem()
     if SpawnProblem then
-        warn("[Counterattack] Can't start a round — "..SpawnProblem)
+        warn("[The Ultimate Showdown] Can't start a round — "..SpawnProblem)
         MapManager.DestroyCurrentMap()
         Utils.Player.Fade(LoadedPlayers, "Out", 0.6, false)
         RoundManager.Utils.ReturnToIntermission()
         return
     end
 
+    -- Draw a mode only after the map is ready; aborted starts do not consume it.
+    local modeId = GameMode.PickMode(RoundManager.LastMode,RoundManager.ModeRandom)
+    workspace:SetAttribute("ShowdownMode",modeId)
+    local mode=GameMode.GetActiveMode()
     -- Fresh round state.
     RoundManager.CurrentRound = {
         Killers = {},
@@ -646,6 +665,7 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         Killstreaks = {},
         SoloTest = false,
         StartingCount = 0,
+        IntroFinished = false,
     }
     for _, Value in PlayersRemaining:GetChildren() do
         Value:Destroy()
@@ -663,7 +683,7 @@ function RoundManager._StartRoyaleRound(force: boolean?)
                 Spawned += 1
             end
         else
-            warn("[Counterattack] "..Player.Name.." failed to spawn: "..tostring(Err))
+            warn("[The Ultimate Showdown] "..Player.Name.." failed to spawn: "..tostring(Err))
         end
     end
 
@@ -672,11 +692,12 @@ function RoundManager._StartRoyaleRound(force: boolean?)
     -- A forced round only needs ONE body in the arena; a normal one needs a real match.
     local Needed = force and 1 or GameMode.GetMinimumFighters()
     if Spawned < Needed then
-        warn(("[Counterattack] Only %d fighter(s) made it into the arena, %d needed. Aborting the round."):format(Spawned, Needed))
+        warn(("[The Ultimate Showdown] Only %d fighter(s) made it into the arena, %d needed. Aborting the round."):format(Spawned, Needed))
         RoundManager.Utils.AbortStart(LoadedPlayers)
         return
     end
 
+    RoundManager.LastMode = modeId
     RoundState.Value = "InRound"
     workspace:SetAttribute("LMS", false)
 
@@ -723,10 +744,25 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         that looks safe and isn't.
     ]=]
     if GameMode.HasMatchTimer() then
-        TimeManager.SetTime(GameMode.Config.MatchTime)
+        TimeManager.SetTime(GameMode.GetMatchSeconds() or GameMode.Config.MatchTime)
         TimeManager.CanDecreaseTime = false --thawed by `PlayIntro`
         TimeManager.OnTimerEnd = function()
-            RoundManager.Callables.EndRound("Draw")
+            local winner = "Draw"
+            if modeId=="Blitz" and not RoundManager.CurrentRound.SoloTest then
+                local best=-1
+                local tied=false
+                for _,char in GameMode.GetAliveFighters() do
+                    local player=Players:GetPlayerFromCharacter(char)
+                    local hum=char:FindFirstChildWhichIsA("Humanoid")
+                    if not player or not hum or hum.MaxHealth<=0 then continue end
+                    local score=hum.Health/hum.MaxHealth
+                    if score>best+0.0001 then
+                        best=score; winner=player; tied=false
+                    elseif math.abs(score-best)<=0.0001 then tied=true end
+                end
+                if tied then winner="Draw" end
+            end
+            RoundManager.Callables.EndRound(winner)
         end
     else
         TimeManager.OnTimerEnd = function() end
@@ -734,7 +770,7 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         TimeManager.SetTime(0)
     end
 
-    RoundManager.Utils.Broadcast("The round has begun. "..Spawned.." fighters. Last one breathing wins.")
+    RoundManager.Utils.Broadcast(mode.Name.." — "..mode.Description)
 
     -- The win check runs on a loop rather than only on death, so a player leaving or
     -- being removed by anything other than `Humanoid.Died` still resolves the round.
@@ -762,6 +798,7 @@ end
 ]=]
 function RoundManager.Utils.ReturnToIntermission()
     RoundState.Value = "Lobby"
+    workspace:SetAttribute("ShowdownMode",nil)
     TimeManager.SetTime(GameMode.GetLobbyTime())
     TimeManager.CanDecreaseTime = true
     TimeManager.OnTimerEnd = function()
@@ -886,6 +923,7 @@ function RoundManager.Callables.PlayIntro()
                 end
             end
 
+            RoundManager.CurrentRound.IntroFinished = true
             RoundManager.Utils.Broadcast("FIGHT!")
         end)
         return
@@ -908,7 +946,7 @@ function RoundManager.Callables.PlayIntro()
 end
 
 --[=[
-    COUNTERATTACK WIN CHECK
+    THE ULTIMATE SHOWDOWN WIN CHECK
 
     Runs once a second while a round is live. One fighter left standing wins it; nobody
     left is a draw.
@@ -921,6 +959,7 @@ function RoundManager.Utils.CheckForRoyaleWin()
         return
     end
 
+    if RoundManager.CurrentRound.IntroFinished ~= true then return end
     local Alive = GameMode.GetAliveFighters()
 
     if #Alive <= 0 then
@@ -1118,6 +1157,7 @@ function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Survivors" |
     RoundState.Value = "Lobby"
 
     Utils.Player.Fade(Utils.Player.GetLoadedPlayers(), "Out", 0.7, true)
+    workspace:SetAttribute("ShowdownMode",nil)
 
     TimeManager.OnTimerEnd = function()
         RoundManager.Utils.OnLobbyTimerEnd()
@@ -1126,7 +1166,7 @@ function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Survivors" |
 end
 
 --[=[
-    COUNTERATTACK PAYOUT
+    THE ULTIMATE SHOWDOWN PAYOUT
 
     The winner takes the win reward and a `KillerWins`. Everyone else who made it into the
     round gets a smaller participation reward, so a bad round is never a total loss.
@@ -1162,9 +1202,9 @@ function RoundManager.Utils.GrantRoyaleRewards(winner: Player | string)
     end
 
     if WinnerName then
-        RoundManager.Utils.Broadcast(WinnerName.." is the last one breathing!")
+        RoundManager.Utils.Broadcast(WinnerName.." wins "..GameMode.GetActiveMode().Name.."!")
     else
-        RoundManager.Utils.Broadcast("Nobody survived. The round is a draw.")
+        RoundManager.Utils.Broadcast("The round is a draw.")
     end
 end
 
@@ -1219,7 +1259,7 @@ function RoundManager.Callables._OnPlayerDeath(dead: Player, wasKiller: boolean?
 
         if GameMode.UseRounds then
             --[=[
-                COUNTERATTACK: death is elimination.
+                THE ULTIMATE SHOWDOWN: death is elimination.
 
                 They're out for the rest of the round. `PlayerManager` puts them back in
                 the lobby as a spectator a few seconds later, and they're in again
@@ -1455,6 +1495,18 @@ function RoundManager.Utils.SetupFighter(Player: Player, anchorForIntro: boolean
         round entirely. Somebody with a stale save shouldn't be locked out of playing.
     ]=]
     EquippedKillerName = RoundManager.Utils.ResolveKillerFor(Player, EquippedKillerName)
+    local mode = GameMode.IsRoundBased() and GameMode.GetActiveMode() or GameMode.GetMode("Classic")
+    if mode.RandomFighter then
+        local pool={}
+        for _,entry in CharacterRegistry.List("Killer") do
+            local config=entry.Character.Config
+            local folder=ReplicatedStorage.Assets.Characters.Killer
+            if config and config.ShowdownRoster and not config.OwnerOnly and folder:FindFirstChild(entry.ModuleName) then
+                table.insert(pool,entry.ModuleName)
+            end
+        end
+        if #pool>0 then EquippedKillerName=pool[RoundManager.ModeRandom:NextInteger(1,#pool)] end
+    end
 
     RoundManager.Utils.Trace("Equipped killer is \""..EquippedKillerName.."\". Building their body...")
 
@@ -1463,7 +1515,7 @@ function RoundManager.Utils.SetupFighter(Player: Player, anchorForIntro: boolean
     local Char = ServerCharacterManager.SetupCharacter(Player,
         EquippedKillerName,
         "Killer",
-        Utils.PlayerData.GetPlayerEquipped(Player, "Skins."..EquippedKillerName)
+        not mode.RandomFighter and Utils.PlayerData.GetPlayerEquipped(Player, "Skins."..EquippedKillerName) or nil
     )
 
     if not Char then
@@ -1518,6 +1570,12 @@ function RoundManager.Utils.SetupFighter(Player: Player, anchorForIntro: boolean
         warn("[RoundManager.Utils.SetupFighter()] "..Player.Name.."'s character (\""..EquippedKillerName.."\") has no Humanoid! Every killer rig needs one in the root of its model.")
         return Char
     end
+
+    if mode.HealthScale ~= 1 then
+        Humanoid.MaxHealth=math.max(1,math.round(Humanoid.MaxHealth*mode.HealthScale))
+        Humanoid.Health=Humanoid.MaxHealth
+    end
+    Char:SetAttribute("ShowdownCooldownScale",mode.CooldownScale)
 
     RoundManager.PlayerConnections[Player.UserId] = {
         Player.CharacterRemoving:Connect(function()

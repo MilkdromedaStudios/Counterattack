@@ -25,7 +25,7 @@ local LocalPlayer = Players.LocalPlayer
 local Style = {
     --- Where the stack sits. Top-centre, under the round timer.
     Position = UDim2.fromScale(0.5, 0.12),
-    Size = UDim2.fromScale(0.5, 0.24),
+    Size = UDim2.fromScale(0.72, 0.24),
     EntryHeight = UDim2.fromScale(1, 0.2),
 
     Font = Enum.Font.GothamBold,
@@ -83,12 +83,17 @@ function ArenaFeed.Push(text: string, color: Color3?)
     local Label = Instance.new("TextLabel")
     Label.Name = "Announcement"
     Label.Size = Style.EntryHeight
+    Label.BackgroundColor3 = Color3.fromRGB(18,24,37)
     Label.BackgroundTransparency = 1
     Label.Font = Style.Font
     Label.Text = text
     Label.TextColor3 = color or Style.TextColor
     Label.TextScaled = true
+    Label.TextWrapped = true
     Label.TextTransparency = 1
+    local limit=Instance.new("UITextSizeConstraint"); limit.MaxTextSize=21; limit.MinTextSize=9; limit.Parent=Label
+    local corners=Instance.new("UICorner"); corners.CornerRadius=UDim.new(0,8); corners.Parent=Label
+    local padding=Instance.new("UIPadding"); padding.PaddingLeft=UDim.new(0,10); padding.PaddingRight=UDim.new(0,10); padding.Parent=Label
     -- Newer messages sort below older ones so the list reads top-to-bottom in order.
     Label.LayoutOrder = time() // 1
     Label.Parent = ArenaFeed.UIInstance
@@ -102,7 +107,7 @@ function ArenaFeed.Push(text: string, color: Color3?)
     table.insert(ArenaFeed.Entries, Label)
 
     local FadeIn = TweenInfo.new(Style.FadeTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-    TweenService:Create(Label, FadeIn, {TextTransparency = 0}):Play()
+    TweenService:Create(Label, FadeIn, {TextTransparency = 0, BackgroundTransparency = 0.22}):Play()
     TweenService:Create(Stroke, FadeIn, {Transparency = 0}):Play()
 
     task.delay(Style.Lifetime, function()
@@ -111,7 +116,7 @@ function ArenaFeed.Push(text: string, color: Color3?)
         end
 
         local FadeOut = TweenInfo.new(Style.FadeTime, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-        TweenService:Create(Label, FadeOut, {TextTransparency = 1}):Play()
+        TweenService:Create(Label, FadeOut, {TextTransparency = 1, BackgroundTransparency = 1}):Play()
         TweenService:Create(Stroke, FadeOut, {Transparency = 1}):Play()
 
         task.delay(Style.FadeTime, function()
@@ -148,7 +153,15 @@ function ArenaFeed:Init()
     end
 
     Network:SetConnection("ArenaAnnouncement", "REMOTE_EVENT", function(text: string)
-        ArenaFeed.Push(text)
+        local color
+        for _,mode in GameMode.Modes do
+            if string.sub(text,1,#mode.Name)==mode.Name then
+                color=Color3.fromRGB(255,214,120)
+                break
+            end
+        end
+        if text=="FIGHT!" or string.find(text," wins ",1,true) then color=Color3.fromRGB(255,214,120) end
+        ArenaFeed.Push(text,color)
     end)
 end
 

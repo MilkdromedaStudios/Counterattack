@@ -45,3 +45,11 @@
 ## Validation status
 
 Source generation checks validate the roster shape and positive cooldowns. Run Rojo build and `tools/verify-rigs.py` locally; Studio multiplayer playtesting is required. No licensed custom assets or published animation IDs were invented. The historical dictator's depiction uses no political symbols or ideology.
+
+## Random game modes
+
+Every successful round randomly chooses one of five modes; the immediately preceding mode is excluded. The mode is announced at the start, and the timer HUD shows its name. Classic, Mystery, Glass Cannon and Ability Frenzy retain the last-survivor win condition. Blitz ends after 90 seconds or when one fighter remains; at timeout, the highest remaining health percentage wins, with ties drawing. Mystery uses available original Showdown rigs and never changes saved equipment. Glass Cannon starts everyone at 45% normal maximum health. Ability Frenzy multiplies cooldowns by 0.6, independently of kill perks. Set GameMode.Config.RandomModes=false to restore Classic only. Existing weather, maps, rewards and lobby behavior are unchanged.
+
+Run the scripts overlay again to update RoundManager, Time UI and Ability. Test all five modes in a multi-client Studio session; also test ties, aborted starts, disconnects, original modes and rapid repeated attacks. Runtime testing is not available here.
+
+Mode picker smoke test: paste `tools/test-showdown-modes.luau` into the Studio server command bar during a test session. This exercises the actual seeded picker 500 times and checks all five configurations. The test is supplied but has not been run here.

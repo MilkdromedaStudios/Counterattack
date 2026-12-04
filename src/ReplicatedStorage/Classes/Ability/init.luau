@@ -438,6 +438,8 @@ function AbilityType:SetOnCooldown(duration: number?)
         also means it dies with the character, which is exactly the lifetime you want.
     ]]
     local Char = self.Owner and self.Owner.Character
+    local ModeScale = Char and Char:GetAttribute("ShowdownCooldownScale")
+    if typeof(ModeScale)=="number" then duration *= math.clamp(ModeScale,0.25,1) end
     local Multiplier = Char and Char:GetAttribute("CooldownMultiplier")
     if Multiplier then
         duration *= math.clamp(Multiplier, 0, 10)

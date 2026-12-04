@@ -90,6 +90,7 @@ GameMode.Config = {
             `0:00` under "Round ends in..." reads as a broken timer.
     ]=]
     UseMatchTimer = false,
+    RandomModes = true, -- false restores classic-only rounds
 
     --[=[
         Seconds a round runs before it's called a draw. 360 = six minutes.
@@ -157,6 +158,38 @@ GameMode.Config = {
     --- Seconds a dead fighter waits before PLAY works again. `0` for instant re-entry.
     RespawnCooldown = 3,
 }
+
+-- Each successful round draws from this pool. No immediate repeats.
+GameMode.Modes = {
+    Classic = {Name="Classic Showdown", Description="Last fighter standing wins.", HealthScale=1, CooldownScale=1},
+    Blitz = {Name="Blitz", Description="90 seconds. Last survivor or highest health percentage wins.", Seconds=90, HealthScale=1, CooldownScale=1},
+    Mystery = {Name="Mystery Fighters", Description="A random public Showdown fighter each round.", RandomFighter=true, HealthScale=1, CooldownScale=1},
+    Glass = {Name="Glass Cannon", Description="45% normal health. Every hit matters.", HealthScale=0.45, CooldownScale=1},
+    Frenzy = {Name="Ability Frenzy", Description="Ability cooldowns are 40% shorter.", HealthScale=1, CooldownScale=0.6},
+}
+GameMode.ModePool = {"Classic","Blitz","Mystery","Glass","Frenzy"}
+
+function GameMode.GetMode(id: string?)
+    return GameMode.Modes[id or "Classic"] or GameMode.Modes.Classic
+end
+
+function GameMode.GetActiveMode()
+    return GameMode.GetMode(workspace:GetAttribute("ShowdownMode"))
+end
+
+function GameMode.PickMode(previous: string?, rng: Random?): string
+    if not GameMode.Config.RandomModes then return "Classic" end
+    local candidates={}
+    for _,id in GameMode.ModePool do
+        if id~=previous then table.insert(candidates,id) end
+    end
+    if #candidates==0 then return "Classic" end
+    return candidates[(rng or Random.new()):NextInteger(1,#candidates)]
+end
+
+function GameMode.GetMatchSeconds(): number?
+    return GameMode.GetActiveMode().Seconds or (GameMode.Config.UseMatchTimer and GameMode.Config.MatchTime or nil)
+end
 
 --- Attributes mirrored onto `workspace` so client code and the mod panel can read the mode.
 GameMode.Attributes = {
@@ -246,7 +279,7 @@ end
     want one question answered ("is there a clock?"), not two.
 ]=]
 function GameMode.HasMatchTimer(): boolean
-    return GameMode.IsRoundBased() and GameMode.Config.UseMatchTimer == true
+    return GameMode.IsRoundBased() and GameMode.GetMatchSeconds() ~= nil
 end
 
 --[=[
