@@ -165,7 +165,7 @@ GameMode.Modes = {
     Blitz = {Name="Blitz", Description="90 seconds. Last survivor or highest health percentage wins.", Seconds=90, HealthScale=1, CooldownScale=1},
     Mystery = {Name="Mystery Fighters", Description="A random public Showdown fighter each round.", RandomFighter=true, HealthScale=1, CooldownScale=1},
     Glass = {Name="Glass Cannon", Description="45% normal health. Every hit matters.", HealthScale=0.45, CooldownScale=1},
-    Frenzy = {Name="Ability Frenzy", Description="Abilities recharge 40% faster.", HealthScale=1, CooldownScale=0.6},
+    Frenzy = {Name="Ability Frenzy", Description="Ability cooldowns are 40% shorter.", HealthScale=1, CooldownScale=0.6},
 }
 GameMode.ModePool = {"Classic","Blitz","Mystery","Glass","Frenzy"}
 

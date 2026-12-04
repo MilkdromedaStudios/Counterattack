@@ -665,6 +665,7 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         Killstreaks = {},
         SoloTest = false,
         StartingCount = 0,
+        IntroFinished = false,
     }
     for _, Value in PlayersRemaining:GetChildren() do
         Value:Destroy()
@@ -922,6 +923,7 @@ function RoundManager.Callables.PlayIntro()
                 end
             end
 
+            RoundManager.CurrentRound.IntroFinished = true
             RoundManager.Utils.Broadcast("FIGHT!")
         end)
         return
@@ -957,6 +959,7 @@ function RoundManager.Utils.CheckForRoyaleWin()
         return
     end
 
+    if RoundManager.CurrentRound.IntroFinished ~= true then return end
     local Alive = GameMode.GetAliveFighters()
 
     if #Alive <= 0 then

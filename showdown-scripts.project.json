@@ -142,6 +142,10 @@
           "Time": {
             "$path": "src/StarterPlayerScripts/UI/Time.luau",
             "$ignoreUnknownInstances": true
+          },
+          "ArenaFeed": {
+            "$path": "src/StarterPlayerScripts/UI/ArenaFeed.luau",
+            "$ignoreUnknownInstances": true
           }
         }
       }
