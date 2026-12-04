@@ -11,6 +11,9 @@
         },
         "GameMode": {
           "$path": "src/ReplicatedStorage/Modules/GameMode.luau"
+        },
+        "ShowdownPortrait": {
+          "$path": "src/ReplicatedStorage/Modules/ShowdownPortrait.luau"
         }
       },
       "Characters": {
@@ -112,6 +115,24 @@
       "Loading": {
         "$path": "src/ReplicatedFirst/Loading.client.luau",
         "$ignoreUnknownInstances": true
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$ignoreUnknownInstances": true,
+        "UI": {
+          "$ignoreUnknownInstances": true,
+          "Inventory": {
+            "$path": "src/StarterPlayerScripts/UI/Inventory",
+            "$ignoreUnknownInstances": true
+          },
+          "Shop": {
+            "$path": "src/StarterPlayerScripts/UI/Shop",
+            "$ignoreUnknownInstances": true
+          }
+        }
       }
     }
   }

@@ -37,25 +37,79 @@ end
 local function clear(char, target, a, b)
     return Combat.HasLineOfSight(a,b,{char,target})
 end
+-- Animate the actual R6 rig with short, server-replicated joint poses.
+-- C0 is restored before the next attack; the engine's normal R6 walk/run tracks remain in control.
+local function pose(self,char)
+    local seed=0
+    for i=1,#self.Name do seed=(seed*31+string.byte(self.Name,i))%997 end
+    local kind=self.Kind
+    local angles={
+        ["Right Shoulder"]=Vector3.new(-65-seed%24,12+seed%15,20),
+        ["Left Shoulder"]=Vector3.new(-18-seed%18,-12,-15),
+        ["Neck"]=Vector3.new(-8,seed%15-7,0),
+    }
+    if kind=="guard" or kind=="parry" then
+        angles["Right Shoulder"]=Vector3.new(-75,0,40)
+        angles["Left Shoulder"]=Vector3.new(-75,0,-40)
+    elseif kind=="area" or kind=="blind" or kind=="heal" then
+        angles["Right Shoulder"]=Vector3.new(-115,0,42)
+        angles["Left Shoulder"]=Vector3.new(-115,0,-42)
+    elseif kind=="dash" or kind=="car" or kind=="vault" then
+        angles["Right Hip"]=Vector3.new(30,0,0)
+        angles["Left Hip"]=Vector3.new(-40,0,0)
+    elseif kind=="beam" or kind=="burst" or kind=="blast" then
+        angles["Right Shoulder"]=Vector3.new(-93,0,5)
+    elseif self.Name:find("Kick") or self.Name:find("Boot") then
+        angles["Right Hip"]=Vector3.new(-72,0,10)
+    end
+    for name,angle in pairs(angles) do
+        local joint=char:FindFirstChild(name,true)
+        if not joint or not joint:IsA("Motor6D") then continue end
+        local original=joint.C0
+        local target=original*CFrame.Angles(math.rad(angle.X),math.rad(angle.Y),math.rad(angle.Z))
+        TweenService:Create(joint,TweenInfo.new(0.10,Enum.EasingStyle.Quad),{C0=target}):Play()
+        task.delay(0.22,function()
+            if joint.Parent then TweenService:Create(joint,TweenInfo.new(0.19),{C0=original}):Play() end
+        end)
+    end
+end
 local function cast(self)
     if not RunService:IsServer() then return end
     local char = self.OwnerProperties.Character
     local root = self.OwnerProperties.HRP
     local hum = self.OwnerProperties.Humanoid
     if self.Owner.Character ~= char or not root or not root.Parent or not hum or hum.Health<=0 then return end
+    pose(self,char)
     local kind, range, damage = self.Kind, self.Range, self.Damage
     local origin, facing = root.Position, root.CFrame.LookVector
     if kind=="guard" or kind=="parry" or kind=="speed" or kind=="stealth" or kind=="heal" then
         if kind=="guard" then Combat.ApplyEffectTo(char,"Resistance",4,5)
         elseif kind=="parry" then char:SetAttribute("ShowdownParryUntil",workspace:GetServerTimeNow()+2); Combat.ApplyEffectTo(char,"Resistance",3,2)
         elseif kind=="speed" then Combat.ApplyEffectTo(char,"Speed",2,4)
-        elseif kind=="stealth" then Combat.ApplyEffectTo(char,"Invisibility",2,4)
+        elseif kind=="stealth" then
+            -- Each part is tracked by instance, including models with repeated accessory names.
+            local previous={}
+            for _,part in char:GetDescendants() do
+                if part:IsA("BasePart") and part.Transparency < 1 then
+                    previous[part]=part.Transparency; part.Transparency=math.max(part.Transparency,0.86)
+                end
+            end
+            task.delay(4,function()
+                for part,transparency in pairs(previous) do
+                    if part.Parent and part:IsDescendantOf(char) then part.Transparency=transparency end
+                end
+            end)
         else hum.Health=math.min(hum.MaxHealth,hum.Health+hum.MaxHealth*0.13) end
         Combat.Burst(origin,5,self.Color)
         return
     end
-    if kind=="dash" or kind=="car" then
-        Combat.Dash(char,kind=="car" and 60 or 46,0.48,false)
+    if kind=="dash" or kind=="car" or kind=="vault" then
+        if kind=="vault" then
+            hum:ChangeState(Enum.HumanoidStateType.Jumping)
+            root.AssemblyLinearVelocity=facing*35+Vector3.new(0,36,0)
+        else
+            Combat.Dash(char,kind=="car" and 60 or 46,0.48,false)
+        end
         local car
         if kind=="car" then
             car=Instance.new("Part")
@@ -136,18 +190,18 @@ local function cast(self)
     end
 end
 local descriptions={
- melee="Forward close-range strike", beam="Aimed ranged strike", burst="Three-hit aimed volley", blast="Explodes at the first surface hit", area="Area attack with knockback", dash="Forward charge that hits each opponent once", car="Batmobile charge that hits each opponent once", combo="Three-hit close-range combo", snare="Hit and slow the target", pull="Pull and slow a target", blind="Area attack that obscures vision", reveal="Reveal nearby fighters", guard="Reduce incoming damage for five seconds", parry="Deflect this roster's ranged attacks for two seconds; resist other damage", speed="Movement boost for four seconds", stealth="Brief invisibility", heal="Restore 13% maximum health"
+ melee="Forward close-range strike", beam="Aimed ranged strike", burst="Three-hit aimed volley", blast="Explodes at the first surface hit", area="Area attack with knockback", dash="Forward charge that hits each opponent once", vault="Vault forward and upward, striking nearby opponents", car="Batmobile charge that hits each opponent once", combo="Three-hit close-range combo", snare="Hit and slow the target", pull="Pull and slow a target", blind="Area attack that obscures vision", reveal="Reveal nearby fighters", guard="Reduce incoming damage for five seconds", parry="Deflect this roster's ranged attacks for two seconds; resist other damage", speed="Movement boost for four seconds", stealth="Brief invisibility", heal="Restore 13% maximum health"
 }
 function Factory.New(data)
     local color=Color3.fromRGB(data.Color[1],data.Color[2],data.Color[3])
     local abilities={}
     local description={{Type="Header",Text=data.Name:upper()},{Type="Text",Text=data.Bio},{Type="Header",Text="STATS"},{Type="Text",Text={"Health: "..data.Health,"Walk: "..data.Speed,"Sprint: "..data.Sprint,"Role: "..data.Role}},{Type="Separator",Text="ABILITIES"}}
     for i,move in ipairs(data.Moves) do
-        local key=({"Slash","FirstAbility","SecondAbility","ThirdAbility"})[i]
-        abilities[key]=Ability.New({Name=move[1],InputName=key,Cooldown=move[5],Duration=0.55,Kind=move[2],Damage=move[3],Range=move[4],Color=color,UseAnimation="rbxassetid://133504250023139",Behaviour=cast})
+        local key=({"Slash","FirstAbility","SecondAbility","ThirdAbility","FourthAbility"})[i]
+        abilities[key]=Ability.New({Name=move[1],InputName=key,Cooldown=move[5],Duration=0.55,Kind=move[2],Damage=move[3],Range=move[4],Color=color,PlayUseAnimationOnUse=false,Behaviour=cast})
         table.insert(description,{Type="Header",Text=move[1]})
         table.insert(description,{Type="Text",Text=descriptions[move[2]]..". "..(move[3]>0 and ("Damage: "..move[3]..". ") or "").."Cooldown: "..move[5].."s."})
     end
-    return Character.CreateKiller({Config={Name=data.Name,Quote=data.Name,Description=description,Role=data.Role,Difficulty=3,Price=0,Render=""},GameplayConfig={Health=data.Health,BaseSpeed=data.Speed,SprintSpeedMultiplier=data.Sprint/data.Speed,Abilities=abilities}})
+    return Character.CreateKiller({Config={Name=data.Name,Quote=data.Name,Description=description,Role=data.Role,Difficulty=3,Price=0,Render="",ShowdownRoster=true,ShowdownAccent=color},GameplayConfig={Health=data.Health,BaseSpeed=data.Speed,SprintSpeedMultiplier=data.Sprint/data.Speed,Abilities=abilities}})
 end
 return Factory

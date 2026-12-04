@@ -11,6 +11,7 @@ local Tooltip = require(ReplicatedStorage.Classes.Tooltip)
 local CharacterRegistry = require(ReplicatedStorage.Modules.CharacterRegistry)
 local Network = require(ReplicatedStorage.Modules.Network)
 local Utils = require(ReplicatedStorage.Modules.Utils)
+local ShowdownPortrait = require(ReplicatedStorage.Modules.ShowdownPortrait)
 local Sounds = require(ReplicatedStorage.Modules.Sounds)
 local Janitor = require(ReplicatedStorage.Packages.Janitor)
 
@@ -1265,6 +1266,8 @@ function Shop.OnCharButtonPress(codeName: string, info: Types.Killer | Types.Sur
     local Config = info.Config or info
 
     PreviewInstances.Render.Image = Config.Render or ""
+    ShowdownPortrait.Clear(PreviewInstances.Render)
+    if Config.ShowdownRoster then ShowdownPortrait.Show(PreviewInstances.Render,Type,codeName) end
     PreviewInstances.Title.Text = Config.Name or codeName
 
     ButtonsContainer.CurrentItemPrice.Text = (tonumber(Config.Price) or 0) > 0 and tostring(Config.Price).."$" or "FREE"
@@ -1536,6 +1539,7 @@ function Shop.ReloadContent(CreateCards: boolean?)
 
         Container.Title.Text = entry.DisplayName
         Container.CharacterRender.Image = entry.Render
+        if entry.Character.Config and entry.Character.Config.ShowdownRoster then ShowdownPortrait.Show(Container.CharacterRender,Type,Name) end
         Container.Price.Text = entry.Price > 0 and tostring(entry.Price).."$" or "FREE"
 
         local CardFrame = entry.Character.Config and entry.Character.Config.CardFrame or nil

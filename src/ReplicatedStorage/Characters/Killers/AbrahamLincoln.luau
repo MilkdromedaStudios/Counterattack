@@ -5,7 +5,7 @@ return Factory.New({
     Moves={
         {"Machete", "melee", 38, 7, 1.9},
         {"AK-47", "burst", 72, 58, 12},
-        {"Pole Vault", "dash", 48, 16, 15},
+        {"Pole Vault", "vault", 48, 16, 15},
         {"Return Swing", "area", 85, 12, 23},
     }
 })

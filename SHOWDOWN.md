@@ -1,18 +1,18 @@
 # The Ultimate Showdown roster update
 
-29 additional fighters plus the existing Superman. New characters use free shop entries, the existing inventory equip flow, and server-side Ability/CombatUtils hooks. Existing roster and mechanics are retained. Models are original stylized R6 geometry with welded props, not downloaded assets. They reuse the engine's R6 locomotion and strike animation; bespoke animation assets are not included. All stats are initial balance values, not playtest-validated.
+29 additional fighters plus the existing Superman. New characters use free shop entries, the existing inventory equip flow, and server-side Ability/CombatUtils hooks. Existing roster and mechanics are retained. Models are original stylized R6 geometry with welded props, not downloaded assets. They reuse engine R6 locomotion; attack-specific procedural Motor6D poses animate the actual models. Bespoke uploaded animation assets are not included. All stats are initial balance values, not playtest-validated.
 
 ## Studio sync
 
 1. Back up your existing place. Run `rojo serve default.project.json` to sync only models, then disconnect.
-2. Run `rojo serve showdown-scripts.project.json` to sync only new character modules, shared combat factory, GameMode and loading script, preserving untracked Studio instances. Disconnect afterward.
+2. Run `rojo serve showdown-scripts.project.json` to sync only new character modules, shared combat and portrait modules, GameMode, loading script and existing shop/inventory updates, preserving untracked Studio instances. Disconnect afterward.
 3. Set the published experience title and thumbnail in Creator Dashboard; this repo cannot change those settings or baked images. Verify the old logo is hidden on the loading screen.
-4. Open the existing shop, claim free fighters, and equip in inventory. Start a two-client Studio test. Check all four input slots, each ability's cooldown and damage, spawn protection, parry, wall blocking, effects, death, respawn, weather and classic mode. Compare time-to-defeat and adjust stats as needed.
+4. Open the existing shop, equip free fighters directly from the shop or inventory. Start a two-client Studio test. Check all all input slots, each ability's cooldown and damage, spawn protection, parry, wall blocking, effects, death, respawn, weather and classic mode. Compare time-to-defeat and adjust stats as needed.
 
 ## Roster
 
 - Godzilla: Bite, Tail Sweep, Atomic Breath, Titan Hide
-- Batman: Martial Arts, Batgrenade, Grapnel Gun, Batmobile
+- Batman: Martial Arts, Batgrenade, Gun, Batmobile, Stealth
 - Shaq: Shaq-Fu, Power Dunk, Screen Block, Fast Break
 - Aaron Carter: Quick Punch, Rhythm Combo, Sidestep, Comeback
 - Abraham Lincoln: Machete, AK-47, Pole Vault, Return Swing

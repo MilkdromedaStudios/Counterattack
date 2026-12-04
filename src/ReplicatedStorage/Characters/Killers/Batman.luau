@@ -5,7 +5,8 @@ return Factory.New({
     Moves={
         {"Martial Arts", "melee", 31, 6, 1.5},
         {"Batgrenade", "blast", 68, 42, 13},
-        {"Grapnel Gun", "beam", 52, 55, 10},
+        {"Gun", "beam", 52, 55, 10},
         {"Batmobile", "car", 105, 24, 27},
+        {"Stealth", "stealth", 0, 0, 22},
     }
 })
