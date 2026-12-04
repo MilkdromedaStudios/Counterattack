@@ -73,7 +73,9 @@ return {
             flipping `UseMatchTimer` back on restores the original display exactly and
             there is only ever one place that owns these labels.
         ]=]
-        local ShowFighterCount = GameMode.IsRoundBased() and not GameMode.HasMatchTimer()
+        local function ShowFighterCount()
+            return GameMode.IsRoundBased() and not GameMode.HasMatchTimer()
+        end
 
         local function InRoundDisplay()
             local Count = #Fighters:GetChildren()
@@ -82,16 +84,16 @@ return {
                 -- Between the round starting and the server filling the folder. Showing a
                 -- confident "0 fighters left" in that window looks like the round ended.
                 TimeLabel.Text = "—"
-                Label.Text = "Last one standing"
+                Label.Text = GameMode.GetActiveMode().Name
                 return
             end
 
             TimeLabel.Text = tostring(Count)
-            Label.Text = Count == 1 and "fighter left" or "fighters left"
+            Label.Text = GameMode.GetActiveMode().Name.." · "..(Count == 1 and "fighter left" or "fighters left")
         end
 
         local function Refresh()
-            if ShowFighterCount and State.Value == "InRound" then
+            if ShowFighterCount() and State.Value == "InRound" then
                 InRoundDisplay()
                 return
             end
@@ -103,7 +105,11 @@ return {
             elseif State.Value == "Lobby" and not EnoughPlayers.Value then
                 Label.Text = LabelTexts.NotEnough
             else
-                Label.Text = LabelTexts[State.Value] or "PLACEHOLDER"
+                if GameMode.IsRoundBased() then
+                    Label.Text = State.Value=="InRound" and GameMode.GetActiveMode().Name.." · time left" or "Random mode · next round"
+                else
+                    Label.Text = LabelTexts[State.Value] or ""
+                end
             end
         end
 
@@ -112,10 +118,9 @@ return {
         EnoughPlayers.Changed:Connect(Refresh)
         Utils.Instance.ObserveAttribute(workspace, "FreezeTime", Refresh)
 
-        if ShowFighterCount then
-            Fighters.ChildAdded:Connect(Refresh)
-            Fighters.ChildRemoved:Connect(Refresh)
-        end
+        Fighters.ChildAdded:Connect(Refresh)
+        Fighters.ChildRemoved:Connect(Refresh)
+        workspace:GetAttributeChangedSignal("ShowdownMode"):Connect(Refresh)
 
         Refresh()
     end,

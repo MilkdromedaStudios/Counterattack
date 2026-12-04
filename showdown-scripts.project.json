@@ -108,6 +108,13 @@
             "$path": "src/ReplicatedStorage/Characters/Killers/CareBears.luau"
           }
         }
+      },
+      "Classes": {
+        "$ignoreUnknownInstances": true,
+        "Ability": {
+          "$path": "src/ReplicatedStorage/Classes/Ability",
+          "$ignoreUnknownInstances": true
+        }
       }
     },
     "ReplicatedFirst": {
@@ -131,7 +138,21 @@
           "Shop": {
             "$path": "src/StarterPlayerScripts/UI/Shop",
             "$ignoreUnknownInstances": true
+          },
+          "Time": {
+            "$path": "src/StarterPlayerScripts/UI/Time.luau",
+            "$ignoreUnknownInstances": true
           }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
+      "Managers": {
+        "$ignoreUnknownInstances": true,
+        "RoundManager": {
+          "$path": "src/ServerScriptService/Managers/RoundManager.luau",
+          "$ignoreUnknownInstances": true
         }
       }
     }

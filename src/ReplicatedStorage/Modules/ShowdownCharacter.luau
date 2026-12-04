@@ -9,6 +9,7 @@ local Combat = require(RS.Modules.CombatUtils)
 local GameMode = require(RS.Modules.GameMode)
 local Common = RunService:IsServer() and require(game:GetService("ServerScriptService").System.CommonFunctions) or nil
 local Factory = {}
+local poses=setmetatable({}, {__mode="k"})
 local function eligible(owner, target)
     local role = target:FindFirstChild("Role")
     return role and role.Value ~= "Spectator" and (GameMode.Enabled or role.Value ~= owner.Role.Value)
@@ -65,11 +66,19 @@ local function pose(self,char)
     for name,angle in pairs(angles) do
         local joint=char:FindFirstChild(name,true)
         if not joint or not joint:IsA("Motor6D") then continue end
-        local original=joint.C0
-        local target=original*CFrame.Angles(math.rad(angle.X),math.rad(angle.Y),math.rad(angle.Z))
-        TweenService:Create(joint,TweenInfo.new(0.10,Enum.EasingStyle.Quad),{C0=target}):Play()
+        local state=poses[joint]
+        if not state then state={base=joint.C0,version=0}; poses[joint]=state end
+        state.version+=1
+        local version=state.version
+        if state.tween then state.tween:Cancel() end
+        local target=state.base*CFrame.Angles(math.rad(angle.X),math.rad(angle.Y),math.rad(angle.Z))
+        state.tween=TweenService:Create(joint,TweenInfo.new(0.10,Enum.EasingStyle.Quad),{C0=target})
+        state.tween:Play()
         task.delay(0.22,function()
-            if joint.Parent then TweenService:Create(joint,TweenInfo.new(0.19),{C0=original}):Play() end
+            if joint.Parent and state.version==version then
+                state.tween=TweenService:Create(joint,TweenInfo.new(0.19),{C0=state.base})
+                state.tween:Play()
+            end
         end)
     end
 end
@@ -156,7 +165,7 @@ local function cast(self)
         if not tr or not eligible(char,target) then continue end
         local delta=tr.Position-origin
         local dot=delta.Magnitude>0.01 and facing:Dot(delta.Unit) or 1
-        local threshold=(kind=="beam" or kind=="burst") and 0.94 or 0.25
+        local threshold=(kind=="beam" or kind=="burst") and 0.985 or 0.25
         if (area or dot>=threshold) and clear(char,target,center,tr.Position) then
             table.insert(selected,target)
             if not area then break end
