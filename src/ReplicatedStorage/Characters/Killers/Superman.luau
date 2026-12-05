@@ -35,8 +35,8 @@ local PlayerSpeedManager = RunService:IsServer() and require(ServerScriptService
         `Slipping`, and halves `Snared` and `Slowness`. It does not touch damage at all. He
         can be stunned, he can be slowed, he can be killed; all of it just takes a little
         more.
-      * FLIGHT IS CAPPED IN THREE DIRECTIONS. A 24 second meter that only refills on the
-        ground, a hard altitude ceiling above the terrain beneath him, and no attacking at
+      * FLIGHT IS CAPPED IN THREE DIRECTIONS. A six-second meter that only refills on the
+        ground, a low altitude ceiling above the terrain and launch point, and no attacking at
         all while airborne. He cannot hover out of reach and he cannot fight from the sky.
       * HEAT VISION IS TELEGRAPHED. A visible aim line for most of a second before it fires,
         along a line that does not track.
@@ -61,6 +61,9 @@ local CAPE = Color3.fromRGB(200, 40, 50)
 local HEAT = Color3.fromRGB(255, 90, 50)
 local FROST = Color3.fromRGB(150, 220, 255)
 local FLIGHT_METER = "Flight"
+local function Airborne(char)
+    return char:GetAttribute("SupermanFlying") or char:GetAttribute("SupermanLanding")
+end
 
 --------------------------------------------------------------------------------
 -- M1 — SUPER PUNCH
@@ -76,7 +79,7 @@ local function PunchBehaviour(self: Types.Ability)
     local Root = self.OwnerProperties.HRP
 
     -- No punching from the air. See `Flight`.
-    if Char:GetAttribute("SupermanFlying") then
+    if Airborne(Char) then
         self.OnCooldown = false
         self.CooldownTimer = 0
         return
@@ -85,7 +88,7 @@ local function PunchBehaviour(self: Types.Ability)
     AbilityFX.SoundOn(Root, self.UseSound, {Volume = 0.8, MinPitch = 0.85, MaxPitch = 1.0})
 
     task.delay(self.Delay, function()
-        if not Root or not Root.Parent then
+        if not Root or not Root.Parent or self.Owner.Character~=Char or Airborne(Char) or self.OwnerProperties.Humanoid.Health<=0 then
             return
         end
 
@@ -121,172 +124,117 @@ end
 -- Q — FLIGHT
 --------------------------------------------------------------------------------
 
---[=[
-    A toggle, a meter, and a ceiling.
+-- Short flight burst with a low altitude limit, a distance limit and a grounded recharge.
 
-    THE THREE LIMITS, all of which the brief asked for explicitly:
+local function CanGroundAttack(self)
+    local char=self.OwnerProperties.Character
+    return char and not char:GetAttribute("SupermanFlying") and not char:GetAttribute("SupermanLanding")
+end
 
-      ALTITUDE   Capped at `Ceiling` studs above whatever ground is directly beneath him.
-                 Measured per tick from a downward ray, so it follows terrain — he can fly
-                 over a tower, and he cannot fly ABOVE it by more than the ceiling. That
-                 also keeps him inside the map vertically without needing map-specific
-                 bounds.
+local function FlightConditions(self)
+    local char=self.OwnerProperties.Character
+    local hum=self.OwnerProperties.Humanoid
+    if not char or not hum then return false end
+    if char:GetAttribute("SupermanFlying") then return true end
+    return not char:GetAttribute("SupermanLanding")
+        and hum.FloorMaterial~=Enum.Material.Air
+        and workspace:GetServerTimeNow()>=(char:GetAttribute("SupermanFlightReadyAt") or 0)
+        and MeterService.Get(char,FLIGHT_METER)>=self.MinimumToLaunch
+end
 
-      DURATION   A meter that drains while airborne and only refills ON THE GROUND. Taking
-                 off with a half-empty gauge is a commitment.
+-- Drive camera zoom from the replicated state, not from the toggle input.
+-- Exhaustion, stun, grounding and death must all release the zoom.
+local function FlightVisualInit(self)
+    if RunService:IsServer() then return end
+    local char=self.OwnerProperties.Character
+    local function refresh()
+        if char:GetAttribute("SupermanFlying") then AbilityClient.Zoom(self,1.12)
+        else AbilityClient.ReleaseZoom(self) end
+    end
+    self:AddConnection(char:GetAttributeChangedSignal("SupermanFlying"):Connect(refresh))
+    refresh()
+end
 
-      NO FIGHTING  `PreventSlash` while flying, and the two offensive abilities refuse to
-                 fire in the air. He is a delivery system, not a gunship.
-
-    He is also pushed gently away from anything he flies into rather than being stopped by
-    it, so the flight cannot be used to wedge himself inside geometry.
-]=]
 local function FlightBehaviour(self: Types.Ability)
-    if not RunService:IsServer() then
-        local Char = self.OwnerProperties.Character
-        if Char and Char:GetAttribute("SupermanFlying") then
-            AbilityClient.ReleaseZoom(self)
-        else
-            AbilityClient.Zoom(self, 1.22)
+    if not RunService:IsServer() then return end
+    local char=self.OwnerProperties.Character
+    local root=self.OwnerProperties.HRP
+    local hum=self.OwnerProperties.Humanoid
+    if not char or not root or not hum or self.Owner.Character~=char or hum.Health<=0 then return end
+
+    local function land()
+        if not char.Parent then return end
+        char:SetAttribute("SupermanLanding",true)
+        char:SetAttribute("SupermanFlying",false)
+        if root.Parent and hum.Health>0 and not root.Anchored then
+            local v=root.AssemblyLinearVelocity
+            root.AssemblyLinearVelocity=Vector3.new(v.X*0.35,math.min(v.Y,-12),v.Z*0.35)
         end
-        return
     end
 
-    local Char = self.OwnerProperties.Character
-    local Root = self.OwnerProperties.HRP
+    if char:GetAttribute("SupermanFlying") then land(); return end
+    if not FlightConditions(self) or root.Anchored then return end
+    local effects=char:FindFirstChild("Effects")
+    if effects and effects:FindFirstChild("Grounded") then return end
 
-    ----------------------------------------------------------------------------
-    -- LAND
-    ----------------------------------------------------------------------------
-
-    if Char:GetAttribute("SupermanFlying") then
-        Char:SetAttribute("SupermanFlying", false)
-        return
+    local params=RaycastParams.new()
+    params.FilterType=Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances={char,workspace.Players,AbilityFX.Folder()}
+    params.IgnoreWater=true
+    params.RespectCanCollide=true
+    local function floor()
+        return workspace:Raycast(root.Position,Vector3.new(0,-(self.Ceiling+20),0),params)
     end
-
-    ----------------------------------------------------------------------------
-    -- TAKE OFF
-    ----------------------------------------------------------------------------
-
-    if MeterService.Get(Char, FLIGHT_METER) < self.MinimumToLaunch then
-        self.OnCooldown = false
-        self.CooldownTimer = 0
-        AbilityFX.Text(Root.Position + Vector3.new(0, 5, 0), "too tired to fly", SUIT, 1)
-        return
-    end
-
-    Char:SetAttribute("SupermanFlying", true)
-    Char:SetAttribute("PreventSlash", true)
-
-    AbilityFX.Sound(self.UseSound, Root.Position, {Volume = 0.9})
-    AbilityFX.Ring(Root.Position, 10, SUIT, {Duration = 0.5})
-    AbilityFX.Smoke(Root.Position - Vector3.new(0, 2, 0), Color3.fromRGB(220, 220, 220), 10, 3)
+    local startGround=floor()
+    if not startGround then return end
+    local launchY=root.Position.Y
+    local started=os.clock()
+    local previous=started
+    local lastTrail=0
+    local startPosition=root.Position
+    char:SetAttribute("SupermanFlying",true)
+    AbilityFX.Sound(self.UseSound,root.Position,{Volume=0.9})
+    AbilityFX.Ring(root.Position,7,SUIT,{Duration=0.4})
 
     task.spawn(function()
-        while Char and Char.Parent and Char:GetAttribute("SupermanFlying") do
-            task.wait(0.05)
+        local ok,err=pcall(function()
+            while char.Parent and self.Owner.Character==char and char:GetAttribute("SupermanFlying") do
+                task.wait(0.05)
+                if not char.Parent or self.Owner.Character~=char or not root.Parent or hum.Health<=0 or root.Anchored or not char:GetAttribute("SupermanFlying") then break end
+                local now=os.clock()
+                local delta=now-previous
+                previous=now
+                if now-started>=self.MaxFlightSeconds then break end
+                local fx=char:FindFirstChild("Effects")
+                if fx and (fx:FindFirstChild("Stunned") or fx:FindFirstChild("Grounded") or fx:FindFirstChild("Helpless")) then break end
+                if not MeterService.Spend(char,FLIGHT_METER,self.DrainPerSecond*delta) then
+                    MeterService.Set(char,FLIGHT_METER,0)
+                    break
+                end
+                local ground=floor()
+                if not ground then break end -- no flight across voids
+                local displacement=root.Position-startPosition
+                if Vector3.new(displacement.X,0,displacement.Z).Magnitude>=self.MaxTravel then break end
+                local cap=math.min(ground.Position.Y+self.Ceiling,launchY+self.LaunchRise)
+                local target=math.min(ground.Position.Y+self.CruiseHeight,cap)
+                local vertical=math.clamp((target-root.Position.Y)*5,-28,self.ClimbSpeed)
+                if root.Position.Y>cap+0.5 then vertical=-28 end
+                if vertical>0 and workspace:Raycast(root.Position,Vector3.new(0,3,0),params) then vertical=0 end
 
-            local Live = Utils.Character.GetRootPart(Char)
-            local Humanoid = Char:FindFirstChildWhichIsA("Humanoid")
-            if not Live or not Humanoid or Humanoid.Health <= 0 then
-                break
+                local look=root.CFrame.LookVector
+                local forward=Vector3.new(look.X,0,look.Z)
+                if forward.Magnitude>0.01 then forward=forward.Unit else forward=Vector3.zero end
+                -- Stop at a wall rather than forcing the body through it.
+                if forward.Magnitude>0 and workspace:Raycast(root.Position,forward*5,params) then forward=Vector3.zero end
+                root.AssemblyLinearVelocity=forward*self.Speed+Vector3.new(0,vertical,0)
+                if now-lastTrail>=0.16 then
+                    lastTrail=now
+                    AbilityFX.Burst(root.Position-forward*2,2.5,CAPE,{Duration=0.25,StartSize=1.5,Transparency=0.8})
+                end
             end
-
-            -- Stunned in the air: he comes down. The clearest possible counterplay.
-            if Char.Effects and Char.Effects:FindFirstChild("Stunned") then
-                AbilityFX.Text(Live.Position + Vector3.new(0, 5, 0), "!", CAPE, 1)
-                break
-            end
-
-            ----------------------------------------------------------------
-            -- FUEL
-            ----------------------------------------------------------------
-
-            if not MeterService.Spend(Char, FLIGHT_METER, self.DrainPerTick) then
-                AbilityFX.Text(Live.Position + Vector3.new(0, 5, 0), "out of lift", SUIT, 1.1)
-                break
-            end
-
-            ----------------------------------------------------------------
-            -- ALTITUDE
-            ----------------------------------------------------------------
-
-            --[=[
-                The ceiling, measured from the ground directly below him.
-
-                Relative rather than absolute so it follows terrain: he can cross a tower,
-                and he cannot climb more than `Ceiling` studs above whatever he is over. It
-                also means no map needs to declare a height limit for him to respect.
-            ]=]
-            local Ground = AbilityFX.GroundAt(Live.Position, {Char, workspace.Players}, self.Ceiling + 40)
-            local Altitude = Ground and (Live.Position.Y - Ground.Y) or 0
-
-            local Vertical
-            if Altitude >= self.Ceiling then
-                -- At the ceiling: hold, do not climb.
-                Vertical = math.min(Live.AssemblyLinearVelocity.Y, 0)
-            elseif Altitude < self.CruiseHeight then
-                -- Below cruise: climb into it.
-                Vertical = self.ClimbSpeed
-            else
-                Vertical = 0
-            end
-
-            ----------------------------------------------------------------
-            -- MOVEMENT
-            ----------------------------------------------------------------
-
-            local Forward = Live.CFrame.LookVector
-
-            --[[
-                Nudged away from whatever is directly ahead rather than stopped by it.
-
-                Flying into a wall at 70 studs a second and being held against it is how a
-                character ends up inside geometry; deflecting keeps the physics sane and
-                reads as him banking around the obstacle.
-            ]]
-            local Params = RaycastParams.new()
-            Params.FilterType = Enum.RaycastFilterType.Exclude
-            Params.FilterDescendantsInstances = {Char, workspace.Players, AbilityFX.Folder()}
-            Params.RespectCanCollide = true
-
-            local Ahead = workspace:Raycast(Live.Position, Forward * 8, Params)
-            if Ahead then
-                Forward = (Forward + Ahead.Normal * 1.5).Unit
-            end
-
-            Live.AssemblyLinearVelocity = Vector3.new(
-                Forward.X * self.Speed,
-                Vertical,
-                Forward.Z * self.Speed
-            )
-
-            -- The cape and the contrail.
-            AbilityFX.Burst(Live.Position - Forward * 2, 3, CAPE, {
-                Duration = 0.3,
-                StartSize = 2,
-                Transparency = 0.75,
-            })
-        end
-
-        ------------------------------------------------------------------------
-        -- TOUCHDOWN
-        ------------------------------------------------------------------------
-
-        --[[
-            Cleanup for every way flight can end: landing, running out, being stunned,
-            dying, or the round ending. `PreventSlash` surviving onto a new body would be a
-            Superman who can never punch.
-        ]]
-        if Char then
-            Char:SetAttribute("SupermanFlying", false)
-            Char:SetAttribute("PreventSlash", nil)
-
-            local Live = Utils.Character.GetRootPart(Char)
-            if Live then
-                AbilityFX.Smoke(Live.Position, Color3.fromRGB(220, 220, 220), 8, 2.5)
-            end
-        end
+        end)
+        land()
+        if not ok then warn("[Superman Flight] "..tostring(err)) end
     end)
 end
 
@@ -312,7 +260,7 @@ local function HeatVisionBehaviour(self: Types.Ability)
     local Char = self.OwnerProperties.Character
     local Root = self.OwnerProperties.HRP
 
-    if Char:GetAttribute("SupermanFlying") then
+    if Airborne(Char) then
         self.OnCooldown = false
         self.CooldownTimer = 0
         AbilityFX.Text(Root.Position + Vector3.new(0, 5, 0), "not while flying", HEAT, 1)
@@ -349,7 +297,7 @@ local function HeatVisionBehaviour(self: Types.Ability)
     task.delay(self.Startup, function()
         PlayerSpeedManager.RemoveSpeedFactor(self.Owner, self.Name)
 
-        if not Char or not Char.Parent then
+        if not Char or not Char.Parent or self.Owner.Character~=Char or Airborne(Char) or self.OwnerProperties.Humanoid.Health<=0 then
             return
         end
 
@@ -428,7 +376,7 @@ local function FreezeBehaviour(self: Types.Ability)
     local Origin = Root.Position + Vector3.new(0, 1.5, 0)
     local Direction = Root.CFrame.LookVector
 
-    if Char:GetAttribute("SupermanFlying") then
+    if Airborne(Char) then
         self.OnCooldown = false
         self.CooldownTimer = 0
         return
@@ -505,6 +453,7 @@ local function SpeedBehaviour(self: Types.Ability)
     local Char = self.OwnerProperties.Character
     local Root = self.OwnerProperties.HRP
 
+    if Airborne(Char) then return end
     AbilityFX.Sound(self.UseSound, Root.Position, {Volume = 0.8, MinPitch = 1.2, MaxPitch = 1.35})
 
     CombatUtils.Dash(Char, self.DashSpeed, self.DashTime, true)
@@ -514,7 +463,7 @@ local function SpeedBehaviour(self: Types.Ability)
     task.spawn(function()
         local Elapsed = 0
 
-        while Elapsed < self.DashTime and Char and Char.Parent do
+        while Elapsed < self.DashTime and Char and Char.Parent and self.Owner.Character==Char and not Airborne(Char) and self.OwnerProperties.Humanoid.Health>0 do
             Elapsed += task.wait(0.03)
 
             local Live = Utils.Character.GetRootPart(Char)
@@ -587,19 +536,17 @@ local function FlightMeterInit(self: Types.Ability)
         second of flight has to be paid for somewhere everybody can reach him.
     ]=]
     self:AddConnection(task.spawn(function()
-        while Char and Char.Parent do
-            task.wait(0.25)
-
-            if Char:GetAttribute("SupermanFlying") then
-                continue
+        while Char.Parent and self.Owner.Character==Char and Humanoid.Health>0 do
+            local delta=task.wait(0.2)
+            if not Char.Parent or self.Owner.Character~=Char or Humanoid.Health<=0 then break end
+            if Char:GetAttribute("SupermanFlying") then continue end
+            -- FloorMaterial, not merely a humanoid state, verifies actual contact.
+            if Humanoid.FloorMaterial==Enum.Material.Air then continue end
+            if Char:GetAttribute("SupermanLanding") then
+                Char:SetAttribute("SupermanLanding",nil)
+                Char:SetAttribute("SupermanFlightReadyAt",workspace:GetServerTimeNow()+self.RelaunchDelay)
             end
-
-            local State = Humanoid:GetState()
-            if State == Enum.HumanoidStateType.Freefall or State == Enum.HumanoidStateType.Jumping then
-                continue
-            end
-
-            MeterService.Add(Char, FLIGHT_METER, self.GroundRegen * 0.25)
+            MeterService.Add(Char,FLIGHT_METER,self.GroundRegen*delta)
         end
     end))
 end
@@ -713,6 +660,7 @@ local Superman: Types.Killer = Character.CreateKiller({
                 HitboxOffset = CFrame.new(0, 0, -3),
                 Knockback = 16,
 
+                UseConditions = CanGroundAttack,
                 Behaviour = PunchBehaviour,
             }),
 
@@ -721,20 +669,24 @@ local Superman: Types.Killer = Character.CreateKiller({
                 InputName = "FirstAbility",
                 RenderImage = "rbxassetid://9759886280",
                 --- Short, because it is a toggle.
-                Cooldown = 2,
+                Cooldown = 0.4, -- only the toggle debounce; relaunch is separately locked
                 Duration = 0.3,
+                DisableOtherAbilitiesOnPerform = false,
 
-                Speed = 72,
-                ClimbSpeed = 28,
-                --- Studs above the ground beneath him. Hard cap.
-                Ceiling = 55,
-                --- Climbs until it reaches this, then levels off.
-                CruiseHeight = 28,
-                --- Per 0.05s tick. 24 seconds of flight from full.
-                DrainPerTick = 0.21,
-                MinimumToLaunch = 12,
+                Speed = 42,
+                ClimbSpeed = 18,
+                Ceiling = 12,
+                CruiseHeight = 7,
+                LaunchRise = 8,
+                MaxTravel = 140,
+                MaxFlightSeconds = 6,
+                DrainPerSecond = 100/6,
+                MinimumToLaunch = 100,
 
                 UseSound = "rbxassetid://9118823103",
+                UseConditions = FlightConditions,
+                ExtraInit = FlightVisualInit,
+                OnRemove = function(self) AbilityClient.ReleaseZoom(self) end,
                 Behaviour = FlightBehaviour,
             }),
 
@@ -754,6 +706,7 @@ local Superman: Types.Killer = Character.CreateKiller({
 
                 ChargeSound = "rbxassetid://9125402735",
                 UseSound = "rbxassetid://9118823103",
+                UseConditions = CanGroundAttack,
                 Behaviour = HeatVisionBehaviour,
             }),
 
@@ -772,6 +725,7 @@ local Superman: Types.Killer = Character.CreateKiller({
                 SlowTime = 4,
 
                 UseSound = "rbxassetid://9046319808",
+                UseConditions = CanGroundAttack,
                 Behaviour = FreezeBehaviour,
             }),
 
@@ -789,6 +743,7 @@ local Superman: Types.Killer = Character.CreateKiller({
                 Damage = 28,
 
                 UseSound = "rbxassetid://12222030",
+                UseConditions = CanGroundAttack,
                 Behaviour = SpeedBehaviour,
             }),
 
@@ -798,7 +753,8 @@ local Superman: Types.Killer = Character.CreateKiller({
                 RenderImage = "rbxassetid://9759886280",
 
                 --- Flight gauge refill, per second, while on the ground.
-                GroundRegen = 11,
+                GroundRegen = 12,
+                RelaunchDelay = 8,
 
                 ExtraInit = FlightMeterInit,
             }),
@@ -814,7 +770,7 @@ local Superman: Types.Killer = Character.CreateKiller({
 
 local NameLabel = "<font color=\"rgb(40, 90, 200)\">"..Superman.Config.Name.."</font>"
 local Abilities = Superman.GameplayConfig.Abilities
-local FlightSeconds = math.round(100 / Abilities.Flight.DrainPerTick * 0.05)
+local FlightSeconds = Abilities.Flight.MaxFlightSeconds
 local RefillSeconds = math.round(100 / Abilities.Invulnerable.GroundRegen)
 
 Superman.Config.Description = {
@@ -856,10 +812,10 @@ Superman.Config.Description = {
     {
         Type = "Text",
         Text = {
-            "A <b>toggle</b> on a meter: about "..tostring(FlightSeconds).." seconds of flight from full, at "..tostring(Abilities.Flight.Speed).." studs a second.",
-            "<b>Capped at "..tostring(Abilities.Flight.Ceiling).." studs above the ground beneath him</b>, so he cannot hover out of reach — and the ceiling follows terrain, so a tower is still a tower.",
-            "<b>He cannot attack at all while airborne.</b> The gauge only refills on the ground, taking about "..tostring(RefillSeconds).." seconds from empty.",
-            "Being stunned in the air brings him down.",
+            "A <b>toggle</b> on a full meter: at most "..tostring(FlightSeconds).." seconds, "..tostring(Abilities.Flight.Speed).." studs per second and "..tostring(Abilities.Flight.MaxTravel).." studs of travel.",
+            "<b>Capped at "..tostring(Abilities.Flight.Ceiling).." studs above the ground and "..tostring(Abilities.Flight.LaunchRise).." studs above takeoff.</b> Walls and missing ground interrupt travel.",
+            "<b>No attacks or Super Speed during flight or landing.</b> Relaunch requires a full meter and at least 8 seconds on the ground; refill from empty takes about "..tostring(RefillSeconds).." seconds.",
+            "Being stunned or grounded in the air brings him down.",
         },
     },
 
