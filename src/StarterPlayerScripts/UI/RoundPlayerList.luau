@@ -67,6 +67,12 @@ function RoundPlayerList._InitUI(Char: Model)
             continue
         end
 
+        -- Bots (BotManager) have no character module of their own to show a card for,
+        -- and twenty cards wouldn't fit anyway.
+        if Character:GetAttribute("Bot") then
+            continue
+        end
+
         --[[
             Both lookups can return nil — a character whose model was removed, or whose
             `CharacterName` attribute hasn't replicated yet — and `require(nil)` throws.

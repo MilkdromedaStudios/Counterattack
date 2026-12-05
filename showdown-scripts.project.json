@@ -172,6 +172,10 @@
             "$path": "src/StarterPlayerScripts/UI/ArenaFeed.luau",
             "$ignoreUnknownInstances": true
           },
+          "RoundPlayerList": {
+            "$path": "src/StarterPlayerScripts/UI/RoundPlayerList.luau",
+            "$ignoreUnknownInstances": true
+          },
           "$className": "Folder"
         }
       }
@@ -185,6 +189,9 @@
           "$path": "src/ServerScriptService/Managers/RoundManager.luau",
           "$ignoreUnknownInstances": true
         },
+        "BotManager": {
+          "$path": "src/ServerScriptService/Managers/BotManager.luau"
+        },
         "SaveManager": {
           "$path": "src/ServerScriptService/Managers/SaveManager",
           "$ignoreUnknownInstances": true
@@ -192,15 +199,8 @@
         "$className": "Folder"
       },
       "RemoteHandler": {
-        "$ignoreUnknownInstances": true,
-        "BuyItem": {
-          "$path": "src/ServerScriptService/RemoteHandler/BuyItem.luau",
-          "$ignoreUnknownInstances": true
-        },
-        "EquipItem": {
-          "$path": "src/ServerScriptService/RemoteHandler/EquipItem.luau",
-          "$ignoreUnknownInstances": true
-        }
+        "$path": "src/ServerScriptService/RemoteHandler",
+        "$ignoreUnknownInstances": true
       }
     }
   }

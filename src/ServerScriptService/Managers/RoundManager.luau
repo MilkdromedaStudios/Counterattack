@@ -15,6 +15,7 @@ local CharacterRegistry = require(ReplicatedStorage.Modules.CharacterRegistry)
 local KillEscalation = require(ReplicatedStorage.Modules.KillEscalation)
 local TimeManager = require(ServerScriptService.Managers.TimeManager)
 local CommonFunctions = require(ServerScriptService.System.CommonFunctions)
+local BotManager = require(ServerScriptService.Managers.BotManager)
 
 local RoundState: StringValue = ReplicatedStorage.RoundInfo.CurrentState
 local PlayersRemaining: Folder = ReplicatedStorage.RoundInfo.PlayersRemaining
@@ -711,7 +712,12 @@ function RoundManager._StartRoyaleRound(force: boolean?)
     ]=]
     -- How many actually made it in. Read by the final-two clock cut, which must not fire
     -- in a round that never had more than two people in it.
-    RoundManager.CurrentRound.StartingCount = Spawned
+    -- Top a quiet round up with bots (GameMode.Config.Bots) so it's still a brawl.
+    local BotCount = BotManager.FillRound(Spawned, mode)
+    if BotCount > 0 then
+        RoundManager.Utils.Trace(("Added %d bot(s)."):format(BotCount))
+    end
+    RoundManager.CurrentRound.StartingCount = Spawned + BotCount
 
     --[=[
         A round with fewer than two fighters has no last-one-standing to find.
@@ -725,7 +731,7 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         How the round began is irrelevant. What matters is whether there is anybody to
         fight, and with one fighter there isn't.
     ]=]
-    RoundManager.CurrentRound.SoloTest = Spawned < 2
+    RoundManager.CurrentRound.SoloTest = Spawned + BotCount < 2
     if RoundManager.CurrentRound.SoloTest then
         RoundManager.Utils.Trace("Only one fighter — the last-one-standing win condition is suspended for this round.")
     end
@@ -771,6 +777,9 @@ function RoundManager._StartRoyaleRound(force: boolean?)
     end
 
     RoundManager.Utils.Broadcast(mode.Name.." — "..mode.Description)
+    if BotCount > 0 then
+        RoundManager.Utils.Broadcast(BotCount.." bots join the brawl!")
+    end
 
     -- The win check runs on a loop rather than only on death, so a player leaving or
     -- being removed by anything other than `Humanoid.Died` still resolves the round.
@@ -832,6 +841,7 @@ function RoundManager.Utils.AbortStart(Players_: {Player})
     for _, Value in PlayersRemaining:GetChildren() do
         Value:Destroy()
     end
+    BotManager.Clear()
 
     MapManager.DestroyCurrentMap()
 
@@ -923,6 +933,7 @@ function RoundManager.Callables.PlayIntro()
                 end
             end
 
+            BotManager.Release()
             RoundManager.CurrentRound.IntroFinished = true
             RoundManager.Utils.Broadcast("FIGHT!")
         end)
@@ -965,6 +976,22 @@ function RoundManager.Utils.CheckForRoyaleWin()
     if #Alive <= 0 then
         RoundManager.Callables.EndRound("Draw")
         return
+    end
+
+    -- Every player is out and only bots are left: no point making people watch them
+    -- finish it. Nobody gets the win.
+    if BotManager.HasBots() and not RoundManager.CurrentRound.SoloTest then
+        local Humans = 0
+        for _, Char in Alive do
+            if Players:GetPlayerFromCharacter(Char) then
+                Humans += 1
+            end
+        end
+        if Humans == 0 then
+            RoundManager.Utils.Broadcast(#Alive == 1 and "A bot outlasted everyone. Better luck next round!" or "The bots win this one! "..#Alive.." of them left standing.")
+            RoundManager.Callables.EndRound("Draw")
+            return
+        end
     end
 
     --[[
@@ -1149,6 +1176,7 @@ function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Survivors" |
     for _, Value in PlayersRemaining:GetChildren() do
         Value:Destroy()
     end
+    BotManager.Clear()
 
     task.defer(function()
         MapManager.DestroyCurrentMap()
