@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameMode = require(ReplicatedStorage.Modules.GameMode)
 local RunService = game:GetService("RunService")
 
 local Effect = require(ReplicatedStorage.Classes.Effect)
@@ -94,7 +95,7 @@ return Effect.New({
                     break
                 end
 
-                Humanoid:TakeDamage(DAMAGE_PER_LEVEL * math.clamp(level, 1, 3))
+                Humanoid:TakeDamage(GameMode.ScaleCombatDamage(DAMAGE_PER_LEVEL * math.clamp(level, 1, 3)))
 
                 if Source and Source.Value then
                     -- Refresh the credit so it doesn't time out mid-charge.

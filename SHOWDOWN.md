@@ -108,3 +108,6 @@ Not tested in Studio yet. Check each emote's look and sound, that effects stop w
 
 ## Superman flight balance
 Flight is a short mobility burst: up to 6 seconds, 42 studs/sec, 140 studs from takeoff, 12 studs above terrain and 8 studs above launch altitude. Full fuel and actual ground contact required; minimum 8-second relaunch delay after landing. All attacks and Super Speed are blocked until landing. Stun, Grounded, missing floor, fuel exhaustion, death or a second press terminate flight. Test the toggle, landing, wall/roof collision, effects and client camera in Studio. The limits are server-driven gameplay rules, not a guarantee against client physics exploits.
+
+## Faster combat
+The arena uses a 3× positive combat damage multiplier (`GameMode.Config.CombatDamageScale`). Player hits, bot hits and Burning, Electrified and Irradiated damage ticks use the shared scale once. Existing defenses, health, cooldowns, healing and bot damage modifiers are retained. The shop and inventory mark character descriptions as base damage values. Environmental hazards, scripted instant kills, structures and bespoke damage paths that bypass these shared functions are not retuned by this change. Execution animation thresholds retain their prior behavior. Playtest all modes (especially Glass Cannon and Frenzy) before further tuning.
