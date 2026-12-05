@@ -51,9 +51,17 @@ local CharacterRegistry = {}
 ]=]
 CharacterRegistry.Kinds = {
     Killer = {Folder = {"Characters", "Killers"}, Plural = "Killers"},
-    Survivor = {Folder = {"Characters", "Survivors"}, Plural = "Survivors"},
     Emote = {Folder = {"Assets", "Emotes"}, Plural = "Emotes"},
 }
+
+-- Five public starter fighters. Existing paid prices remain unless a fighter was
+-- previously free; all other public fighters cost at least 1500 game currency.
+CharacterRegistry.FreeFighters = {NullexVoyd=true, BaconHair=true, Steve=true, Batman=true, JackieChan=true}
+function CharacterRegistry.FighterPrice(name: string, original: number): number
+    if CharacterRegistry.FreeFighters[name] then return 0 end
+    if original<=0 then return 1500 end
+    return original
+end
 
 --- Resolved entries per kind. Cleared wholesale when a content folder changes.
 local Cache: {[string]: {any}?} = {}
@@ -172,6 +180,8 @@ local function BuildEntry(module: Instance, kind: string): any?
         warn("[CharacterRegistry] \""..module.Name.."\" has a negative price ("..tostring(Price).."). Treated as free.")
         Price = 0
     end
+
+    if kind=="Killer" then Price=CharacterRegistry.FighterPrice(module.Name,Price) end
 
     return {
         --- Folder name. The identity used in save data and over the network.

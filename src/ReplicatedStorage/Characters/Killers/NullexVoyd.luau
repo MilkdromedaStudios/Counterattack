@@ -161,7 +161,7 @@ local NullexVoyd: Types.Killer = Character.CreateKiller({
         Name = "Nullex Voyd",
         Quote = "Order was the first lie.",
         Render = "rbxassetid://139883756028491",
-        Price = 1308,
+        Price = 0,
 
         Origin = {
             TooltipText = "Originates from Project Terminus!",

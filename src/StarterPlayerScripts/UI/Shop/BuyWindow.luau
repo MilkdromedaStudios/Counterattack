@@ -32,6 +32,7 @@
 
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CharacterRegistry = require(ReplicatedStorage.Modules.CharacterRegistry)
 local TweenService = game:GetService("TweenService")
 
 local Utils = require(ReplicatedStorage.Modules.Utils)
@@ -194,8 +195,10 @@ function BuyWindow.New(Shop, Module: ModuleScript, skin: boolean?, Parent: Frame
     -- Emote modules keep their fields at the top level rather than under `Config`.
     local Config = CharInfo.Config or CharInfo
 
+    local kind,entry=CharacterRegistry.Resolve(Module)
+    local price=entry and entry.Price or tonumber(Config.Price) or 0
     Window.Instance.PriceTag.Text = "Purchase "..tostring(Config.Name or Module.Name)
-        .." for "..((tonumber(Config.Price) or 0) > 0 and tostring(Config.Price).."$" or "FREE").."?"
+        .." for "..(price > 0 and tostring(price).."$" or "FREE").."?"
 
     Window.Instance.Parent = Parent
     Window.Instance.Size = Utils.UDim.Zero

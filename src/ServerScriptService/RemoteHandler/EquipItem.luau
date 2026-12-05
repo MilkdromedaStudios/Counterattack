@@ -30,7 +30,6 @@ local Utils = require(ReplicatedStorage.Modules.Utils)
 --- The only loadout slots that exist. Anything else is a malformed request.
 local EQUIPPABLE = {
     Killer = true,
-    Survivor = true,
 }
 
 return function()
@@ -67,9 +66,7 @@ return function()
 
             -- Which role does this character belong to? Asking the registry rather than
             -- trusting the path means a nonexistent character can't be equipped onto.
-            local Kind = CharacterRegistry.Exists("Killer", CharacterName) and "Killer"
-                or CharacterRegistry.Exists("Survivor", CharacterName) and "Survivor"
-                or nil
+            local Kind = CharacterRegistry.Exists("Killer", CharacterName) and "Killer" or nil
 
             if not Kind then
                 warn("[EquipItem] "..plr.Name.." tried to equip a skin for \""..tostring(CharacterName).."\", which isn't a character.")

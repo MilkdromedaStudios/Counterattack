@@ -211,6 +211,7 @@ function Factory.New(data)
         table.insert(description,{Type="Header",Text=move[1]})
         table.insert(description,{Type="Text",Text=descriptions[move[2]]..". "..(move[3]>0 and ("Damage: "..move[3]..". ") or "").."Cooldown: "..move[5].."s."})
     end
-    return Character.CreateKiller({Config={Name=data.Name,Quote=data.Name,Description=description,Role=data.Role,Difficulty=3,Price=0,Render="",ShowdownRoster=true,ShowdownAccent=color},GameplayConfig={Health=data.Health,BaseSpeed=data.Speed,SprintSpeedMultiplier=data.Sprint/data.Speed,Abilities=abilities}})
+    local price = (data.Name=="Batman" or data.Name=="Jackie Chan") and 0 or math.clamp(math.round(data.Health/100)*250,2000,6000)
+    return Character.CreateKiller({Config={Name=data.Name,Quote=data.Name,Description=description,Role=data.Role,Difficulty=3,Price=price,Render="",ShowdownRoster=true,ShowdownAccent=color},GameplayConfig={Health=data.Health,BaseSpeed=data.Speed,SprintSpeedMultiplier=data.Sprint/data.Speed,Abilities=abilities}})
 end
 return Factory

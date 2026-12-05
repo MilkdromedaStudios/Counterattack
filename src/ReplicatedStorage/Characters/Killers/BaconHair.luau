@@ -357,7 +357,7 @@ local BaconHair: Types.Killer = Character.CreateKiller({
         Name = "Bacon Hair",
         Quote = "hi can i have robux",
         Render = "rbxasset://textures/ui/GuiImagePlaceholder.png",
-        Price = 2600,
+        Price = 0,
 
         Role = "Hybrid",
         Difficulty = 1,

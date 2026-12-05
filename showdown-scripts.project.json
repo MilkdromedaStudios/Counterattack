@@ -15,6 +15,10 @@
         },
         "ShowdownPortrait": {
           "$path": "src/ReplicatedStorage/Modules/ShowdownPortrait.luau"
+        },
+        "CharacterRegistry": {
+          "$path": "src/ReplicatedStorage/Modules/CharacterRegistry.luau",
+          "$ignoreUnknownInstances": true
         }
       },
       "Characters": {
@@ -109,6 +113,18 @@
           },
           "CareBears": {
             "$path": "src/ReplicatedStorage/Characters/Killers/CareBears.luau"
+          },
+          "NullexVoyd": {
+            "$path": "src/ReplicatedStorage/Characters/Killers/NullexVoyd.luau",
+            "$ignoreUnknownInstances": true
+          },
+          "BaconHair": {
+            "$path": "src/ReplicatedStorage/Characters/Killers/BaconHair.luau",
+            "$ignoreUnknownInstances": true
+          },
+          "Steve": {
+            "$path": "src/ReplicatedStorage/Characters/Killers/Steve.luau",
+            "$ignoreUnknownInstances": true
           }
         }
       },
@@ -162,6 +178,21 @@
         "$ignoreUnknownInstances": true,
         "RoundManager": {
           "$path": "src/ServerScriptService/Managers/RoundManager.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "SaveManager": {
+          "$path": "src/ServerScriptService/Managers/SaveManager",
+          "$ignoreUnknownInstances": true
+        }
+      },
+      "RemoteHandler": {
+        "$ignoreUnknownInstances": true,
+        "BuyItem": {
+          "$path": "src/ServerScriptService/RemoteHandler/BuyItem.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "EquipItem": {
+          "$path": "src/ServerScriptService/RemoteHandler/EquipItem.luau",
           "$ignoreUnknownInstances": true
         }
       }
