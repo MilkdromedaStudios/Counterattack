@@ -24,11 +24,14 @@ for name, config in fighters.items():
     assert by_name['Humanoid'].findtext('Properties/token[@name="RigType"]')=='0'
     for part in ['Head','Torso','Left Arm','Right Arm','Left Leg','Right Leg','HumanoidRootPart']:
         assert by_name[part].get('class')=='Part'
-    motors=[i for i in children if i.get('class')=='Motor6D']
-    assert {i.findtext('Properties/string[@name="Name"]') for i in motors}=={'RootJoint','Neck','Right Shoulder','Left Shoulder','Right Hip','Left Hip'}
-    assert len(motors)==6
+    # Animate.client.luau waits for Torso["Right Shoulder"] etc.: RootJoint lives in the HumanoidRootPart, the rest in the Torso
+    def motor_names(part): return {i.findtext('Properties/string[@name="Name"]') for i in part.findall('Item') if i.get('class')=='Motor6D'}
+    assert motor_names(by_name['HumanoidRootPart'])=={'RootJoint'},name
+    assert motor_names(by_name['Torso'])=={'Neck','Right Shoulder','Left Shoulder','Right Hip','Left Hip'},name
+    assert len([i for i in model.iter('Item') if i.get('class')=='Motor6D'])==6
     for item in model.iter('Item'):
         if item.get('class') in {'Motor6D','WeldConstraint'}:
-            assert all(item.findtext(f'Properties/Ref[@name="{p}"]') in refs for p in ('Part0','Part1'))
+            # Rojo writes WeldConstraint refs as Part0Internal/Part1Internal
+            assert all((item.findtext(f'Properties/Ref[@name="{p}"]') or item.findtext(f'Properties/Ref[@name="{p}Internal"]')) in refs for p in ('Part0','Part1'))
     assert not any(i.get('class') in {'Script','LocalScript','ModuleScript'} for i in model.iter('Item'))
 print('29 new fighter definitions and R6 XML structures verified; existing Superman present.')

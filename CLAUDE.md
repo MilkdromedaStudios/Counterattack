@@ -12,8 +12,8 @@ it on a command line, or write it to a file.** The tools pass it to curl on stdi
 
 | Instance path | Folder on disk |
 |---|---|
-| `ReplicatedStorage.Assets.Characters.Killer.<Name>` | `src/ReplicatedStorage/Assets/Characters/Killer/<Name>.rbxm` |
-| `ReplicatedStorage.Assets.Characters.Survivor.<Name>` | `src/ReplicatedStorage/Assets/Characters/Survivor/<Name>.rbxm` |
+| `ReplicatedStorage.Assets.Characters.Killer.<Name>` | `src/ReplicatedStorage/Assets/Characters/Killer/<Name>.rbxm` (or `.rbxmx`) |
+| `ReplicatedStorage.Assets.Characters.Survivor.<Name>` | `src/ReplicatedStorage/Assets/Characters/Survivor/<Name>.rbxm` (or `.rbxmx`) |
 
 `ReplicatedStorage`, `Assets` and `Characters` all have `$ignoreUnknownInstances: true`, so
 everything else in the place (scripts, maps, UI, other assets) is left exactly as it is in
@@ -21,7 +21,8 @@ Studio. The rest of `src/` is not synced. `pack.project.json` still maps the who
 `src/*/Models` are no longer mapped.
 
 Every rig must **load as-is**: a classic R6 body with Humanoid (RigType R6),
-HumanoidRootPart (also the PrimaryPart) and the six Motor6Ds in the root of the model. Nothing
+HumanoidRootPart (also the PrimaryPart) and the six Motor6Ds: RootJoint in the
+HumanoidRootPart, Neck/shoulders/hips in the Torso (Animate waits for `Torso["Right Shoulder"]`). Nothing
 repairs rigs at runtime any more (`CharacterRigFixes.server.luau` is not synced). After adding
 a rig, run `tools/bake-rigs.py` and then `tools/verify-rigs.py`.
 Ravel and Scrapheap are hand-built: leave them alone.
@@ -77,8 +78,11 @@ Do not keep the model until the user approves the audit.
   R15 conversion adds invisible R6 limbs sized to the R15 parts, welds the R15 parts onto
   them (renamed `Body_<Name>`), and removes a stock root `Animate` script. A rig with a
   non-standard body gets the same conversion from its `CUSTOM_BODIES` entry, which names the
-  children that make up each R6 limb (Fog is one). T-posed arms are lowered about the
-  shoulder, and shoulder/hip joints go where the body's real joints are.
+  children that make up each R6 limb. T-posed arms are lowered about the
+  shoulder, and shoulder/hip joints go where the body's real joints are. A model that is a
+  single part (no rig) and has a `WRAPPED_BODIES` entry gets an invisible stock R6 skeleton
+  with the part welded on as the body (Verity's smiley ball, Fog's fog cloud). Motor6Ds in
+  the wrong place are moved into the HumanoidRootPart/Torso. Handles `.rbxm` and `.rbxmx`.
 - `tools/verify-rigs.py test.rbxl`: confirms every character path in a built place holds a rig
   that loads as-is.
 
