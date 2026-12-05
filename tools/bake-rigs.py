@@ -23,11 +23,17 @@ part of what gets synced. This tool applies the exact same repairs offline inste
      parts of each limb named there.
      A stock `Animate` script in the root is removed (the game ships its own).
      Step 2 then adds the Humanoid/HumanoidRootPart/Motor6Ds;
-  4. Commander only: the Grenade part and the Deagle model with FirePart and its four
+  4. a model that is just one part (no rig at all) and is listed in WRAPPED_BODIES gets an
+     invisible stock R6 skeleton; the part is resized, renamed Body_<Name> and welded to
+     the Torso as the visible body (Verity's smiley ball, Fog's fog cloud);
+  5. Motor6Ds that are right but in the wrong place (e.g. in the model root) are moved
+     into the HumanoidRootPart (RootJoint) and Torso (the rest), where Animate looks;
+  6. Commander only: the Grenade part and the Deagle model with FirePart and its four
      ParticleEmitters (Burst, Front, Smoke, Flash) that Survivors/Commander.luau uses.
 
 The .rbxm is never patched byte by byte: Rojo converts it to XML, the XML is edited as
-a Roblox instance tree, and Rojo writes it back as a fresh binary .rbxm. A rig that
+a Roblox instance tree, and Rojo writes it back as a fresh binary .rbxm (an .rbxmx stays
+an .rbxmx). A rig that
 already passes is left alone (file not rewritten). Ravel and Scrapheap are never touched.
 
 --check   report what would change without writing anything (exit 1 if anything would)
@@ -66,18 +72,42 @@ R15_GROUPS = {
 }
 R15_PARTS = [n for group in R15_GROUPS.values() for n in group]
 # Non-standard rigs: which children of the rig make up each R6 limb (see convert_body).
-CUSTOM_BODIES = {
-    # 16326616262 "The Man In The Fog Rig": R15-style torso, limbs grouped in models
-    ("Killer", "Fog"): {
-        "groups": {
-            "Torso": ["UpperTorso", "LowerTorso", "Neck"],
-            "Left Arm": ["LeftArm"],
-            "Right Arm": ["RightArm"],
-            "Left Leg": ["LeftLeg"],
-            "Right Leg": ["RightLeg"],
-        },
-        "remove": ["ThumbNail DELETE", "ThumbnailCamera"],  # upload's thumbnail props
+CUSTOM_BODIES = {}
+
+# Single-part models (no rig at all) that get an invisible stock R6 skeleton, with the
+# part welded to its Torso as the visible body. "size" is the part's new size, "centre"
+# its new centre above the feet (studs), "children" property changes on its children.
+WRAPPED_BODIES = {
+    # 116278174762465 "Verity" (simbicka): a yellow smiley-face ball
+    ("Killer", "Verity"): {
+        "size": [5, 5, 5],
+        "centre": [0, 2.5, 0],
+        "children": {"Decal": {"Face": ("token", "5")}},  # Enum.NormalId.Front: face forward
     },
+    # 1433985177 "fog" (hemIig): an invisible part with a fog ParticleEmitter. The emitter
+    # was made for a whole map (9000/s, 5-10 s): toned down and locked to the body so the
+    # cloud moves with the character.
+    ("Killer", "Fog"): {
+        "size": [4, 5, 2],
+        "centre": [0, 2.5, 0],
+        "children": {"ParticleEmitter": {
+            "Rate": ("float", "300"),
+            "Lifetime": ("NumberRange", "3 5 "),
+            "Speed": ("NumberRange", "0.5 0.5 "),
+            "LockedToPart": ("bool", "true"),
+        }},
+    },
+}
+
+# Stock R6 body, feet at y = 0: name -> (size, centre, CanCollide)
+STOCK_R6 = {
+    "HumanoidRootPart": ([2, 2, 1], [0, 3, 0], False),
+    "Torso": ([2, 2, 1], [0, 3, 0], True),
+    "Head": ([2, 1, 1], [0, 4.5, 0], True),
+    "Right Arm": ([1, 2, 1], [1.5, 3, 0], False),
+    "Left Arm": ([1, 2, 1], [-1.5, 3, 0], False),
+    "Right Leg": ([1, 2, 1], [0.5, 1, 0], False),
+    "Left Leg": ([1, 2, 1], [-0.5, 1, 0], False),
 }
 
 
@@ -327,6 +357,12 @@ def ensure_motor(t, rig, parent, name, part0, part1, joint_world):
         return
     if existing is not None:
         t.destroy(existing)
+    authored = next((d for d in t.descendants(rig) if t.cls(d) == "Motor6D" and t.name(d) == name
+                     and t.get_ref(d, "Part0") is part0 and t.get_ref(d, "Part1") is part1), None)
+    if authored is not None:  # right joint in the wrong place: keep its C0/C1
+        t.move(authored, parent)
+        t.changes.append(f"moved Motor6D '{name}' into {t.name(parent)}")
+        return
     remove_joints_between(t, rig, part0, part1)
     m = t.new("Motor6D", name, parent)
     t.set_ref(m, "Part0", part0)
@@ -507,6 +543,46 @@ def convert_body(t, rig, groups, remove, label):
         if t.cls(c) in ("LocalScript", "Script") and t.name(c) == "Animate":
             t.destroy(c)
             t.changes.append(f"removed stock {t.cls(c)} 'Animate' (the game ships its own)")
+
+
+def wrap_part(t, part, name, spec):
+    """Build a stock R6 rig named `name` around a single part (see WRAPPED_BODIES)."""
+    top = t.parent[part]
+    rig = t.new("Model", name, top)
+    t.move(rig, top, list(top).index(part))
+    for limb, (size, centre, collide) in STOCK_R6.items():
+        p = t.new("Part", limb, rig)
+        t.set_vec(p, "Vector3", "size", size)
+        t.set_cf(p, "CFrame", cf(*centre))
+        t.set_prop(p, "float", "Transparency", "1")
+        t.set_prop(p, "bool", "CanCollide", "true" if collide else "false")
+        t.set_prop(p, "bool", "Anchored", "false")
+    humanoid = t.new("Humanoid", "Humanoid", rig)
+    t.set_prop(humanoid, "token", "RigType", "0")  # Enum.HumanoidRigType.R6
+    t.new("Animator", "Animator", humanoid)
+
+    t.move(part, rig)
+    original = f"{t.cls(part)} '{t.name(part)}'"
+    t.set_prop(part, "string", "Name", "Body_" + t.name(part))
+    t.set_vec(part, "Vector3", "size", spec["size"])
+    t.set_cf(part, "CFrame", (list(spec["centre"]), t.get_cf(part)[1]))
+    for prop in ("Anchored", "CanCollide", "CanTouch", "CanQuery"):
+        t.set_prop(part, "bool", prop, "false")
+    t.set_prop(part, "bool", "Massless", "true")
+    for child_name, props in spec.get("children", {}).items():
+        child = t.child(part, child_name)
+        if child is None:
+            raise RuntimeError(f"{name}: no '{child_name}' in the wrapped part")
+        for key, (tag, val) in props.items():
+            t.set_prop(child, tag, key, val)
+    torso = t.child(rig, "Torso")
+    w = t.new("Weld", "R6Weld", part)
+    t.set_ref(w, "Part0", torso)
+    t.set_ref(w, "Part1", part)
+    t.set_cf(w, "C0", cf_mul(cf_inv(t.get_cf(torso)), t.get_cf(part)))
+    t.set_cf(w, "C1", cf())
+    t.changes.append(f"wrapped {original} in an invisible R6 rig")
+    return rig
 
 
 def repair_r6(t, rig):
@@ -692,6 +768,9 @@ def bake(role, path, check):
         rojo_convert(path, xml, work, name)
         t = Tree(xml)
         roots = t.children(t.root_el)
+        spec = WRAPPED_BODIES.get((role, name))
+        if spec and len(roots) == 1 and t.is_basepart(roots[0]):
+            roots = [wrap_part(t, roots[0], name, spec)]
         if len(roots) != 1 or t.cls(roots[0]) != "Model":
             return name, ["skipped: root is not a single Model"]
         rig = unwrap(t, roots[0], name)
@@ -705,10 +784,10 @@ def bake(role, path, check):
             return name, t.changes
         out_xml = os.path.join(work, "out.rbxmx")
         t.write(out_xml)
-        out_bin = os.path.join(work, "out.rbxm")
+        out = os.path.join(work, "out" + os.path.splitext(path)[1])  # .rbxm or .rbxmx
         os.makedirs(os.path.join(work, "pass2"))
-        rojo_convert(out_xml, out_bin, os.path.join(work, "pass2"), name)
-        shutil.move(out_bin, path)
+        rojo_convert(out_xml, out, os.path.join(work, "pass2"), name)
+        shutil.move(out, path)
         return name, t.changes
 
 
@@ -723,9 +802,9 @@ def main():
     for role in ("Killer", "Survivor"):
         folder = os.path.join(CHARS, role)
         for fn in sorted(os.listdir(folder)):
-            if not fn.endswith(".rbxm"):
+            name, ext = os.path.splitext(fn)
+            if ext not in (".rbxm", ".rbxmx"):
                 continue
-            name = fn[:-5]
             if name in LEAVE_ALONE or (a.names and name not in a.names):
                 continue
             name, changes = bake(role, os.path.join(folder, fn), a.check)

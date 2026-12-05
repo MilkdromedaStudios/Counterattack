@@ -5,6 +5,7 @@
     "ReplicatedStorage": {
       "$ignoreUnknownInstances": true,
       "Modules": {
+        "$className": "Folder",
         "$ignoreUnknownInstances": true,
         "ShowdownCharacter": {
           "$path": "src/ReplicatedStorage/Modules/ShowdownCharacter.luau"
@@ -17,8 +18,10 @@
         }
       },
       "Characters": {
+        "$className": "Folder",
         "$ignoreUnknownInstances": true,
         "Killers": {
+          "$className": "Folder",
           "$ignoreUnknownInstances": true,
           "Godzilla": {
             "$path": "src/ReplicatedStorage/Characters/Killers/Godzilla.luau"
@@ -110,6 +113,7 @@
         }
       },
       "Classes": {
+        "$className": "Folder",
         "$ignoreUnknownInstances": true,
         "Ability": {
           "$path": "src/ReplicatedStorage/Classes/Ability",
@@ -130,6 +134,7 @@
       "StarterPlayerScripts": {
         "$ignoreUnknownInstances": true,
         "UI": {
+          "$className": "Folder",
           "$ignoreUnknownInstances": true,
           "Inventory": {
             "$path": "src/StarterPlayerScripts/UI/Inventory",
@@ -153,6 +158,7 @@
     "ServerScriptService": {
       "$ignoreUnknownInstances": true,
       "Managers": {
+        "$className": "Folder",
         "$ignoreUnknownInstances": true,
         "RoundManager": {
           "$path": "src/ServerScriptService/Managers/RoundManager.luau",
