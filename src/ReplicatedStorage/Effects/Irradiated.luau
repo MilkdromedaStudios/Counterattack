@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameMode = require(ReplicatedStorage.Modules.GameMode)
 local RunService = game:GetService("RunService")
 
 local Effect = require(ReplicatedStorage.Classes.Effect)
@@ -61,7 +62,7 @@ return Effect.New({
                     break
                 end
 
-                Humanoid:TakeDamage(DAMAGE_PER_LEVEL * level)
+                Humanoid:TakeDamage(GameMode.ScaleCombatDamage(DAMAGE_PER_LEVEL * level))
             end
 
             ActiveTicks[char] = nil

@@ -1,0 +1,10 @@
+-- Paste into the Studio server command bar in a test session.
+local G=require(game:GetService("ReplicatedStorage").Modules.GameMode)
+assert(G.Config.CombatDamageScale==3)
+assert(G.ScaleCombatDamage(24)==72)
+assert(G.ScaleCombatDamage(44)==132)
+assert(G.ScaleCombatDamage(105)==315)
+assert(G.ScaleCombatDamage(0)==0)
+assert(G.ScaleCombatDamage(-25)==-25)
+assert(math.abs(G.ScaleCombatDamage(24)*G.Config.Bots.DamageScale-61.2)<0.001)
+print("Combat damage scale checks passed")

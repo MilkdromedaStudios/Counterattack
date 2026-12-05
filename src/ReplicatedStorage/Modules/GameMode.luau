@@ -49,6 +49,8 @@ local GameMode = {
 }
 
 GameMode.Config = {
+    -- Shared positive combat damage multiplier. Keep character base stats unchanged.
+    CombatDamageScale = 3,
     ----------------------------------------------------------------------------
     -- ROUND TIMINGS (`UseRounds = true`)
     ----------------------------------------------------------------------------
@@ -204,6 +206,13 @@ GameMode.Modes = {
     Frenzy = {Name="Ability Frenzy", Description="Ability cooldowns are 40% shorter.", HealthScale=1, CooldownScale=0.6},
 }
 GameMode.ModePool = {"Classic","Blitz","Mystery","Glass","Frenzy"}
+
+-- Shared by direct player hits, bots and damaging status effects.
+-- Negative values (healing) and zero are deliberately never scaled.
+function GameMode.ScaleCombatDamage(base: number): number
+    if not GameMode.Enabled or base<=0 then return base end
+    return base * GameMode.Config.CombatDamageScale
+end
 
 function GameMode.GetMode(id: string?)
     return GameMode.Modes[id or "Classic"] or GameMode.Modes.Classic

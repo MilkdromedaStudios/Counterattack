@@ -177,6 +177,7 @@ function CommonFunctions.DamagePlayer(DamageSettings: DamagePlayerSettings)
 
 	local Role = Char:FindFirstChild("Role")
 	if DamageSettings.Damage > 0 then
+		DamageSettings.Damage = GameMode.ScaleCombatDamage(DamageSettings.Damage)
 		-- Remember the last person who hurt them so kill credit lands even when the
 		-- finishing blow comes from a status effect. In a Free For All this has to apply
 		-- to killers too, since in that mode killers are the ones dying.

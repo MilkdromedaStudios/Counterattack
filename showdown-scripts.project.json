@@ -162,6 +162,22 @@
           "$path": "src/ReplicatedStorage/Classes/Ability",
           "$ignoreUnknownInstances": true
         }
+      },
+      "Effects": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Burning": {
+          "$path": "src/ReplicatedStorage/Effects/Burning.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "Electrified": {
+          "$path": "src/ReplicatedStorage/Effects/Electrified.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "Irradiated": {
+          "$path": "src/ReplicatedStorage/Effects/Irradiated.luau",
+          "$ignoreUnknownInstances": true
+        }
       }
     },
     "ReplicatedFirst": {

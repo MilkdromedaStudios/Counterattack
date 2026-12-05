@@ -169,7 +169,7 @@ local function BotHit(bot, move, target: Model, damage: number, force: Vector3?)
         return false
     end
 
-    damage *= Config().DamageScale
+    damage = GameMode.ScaleCombatDamage(damage) * Config().DamageScale
     local effects = target:FindFirstChild("Effects")
     local resistance = effects and effects:FindFirstChild("Resistance")
     if resistance then damage /= 0.1 * resistance.Value + 1 end

@@ -1,6 +1,7 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameMode = require(ReplicatedStorage.Modules.GameMode)
 local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -433,12 +434,16 @@ function Shop.ToggleInfoMenu(Open: boolean?)
         Shop.InfoMenu.Open = true
 
         local TextsToCheck = {}
+        local Description=table.clone(CharacterInfo.Config.Description)
+        if GameMode.Enabled and GameMode.Config.CombatDamageScale~=1 then
+            table.insert(Description,1,{Type="Text",Text="Combat damage: ×"..tostring(GameMode.Config.CombatDamageScale)..". Damage numbers below are base values before arena multipliers and defensive effects."})
+        end
 
         for SectionIndex: number, Section: {
             Type: "Text" | "Header" | "Separator" | "Quote",
             Text: string | {string},
             Image: string?,
-        } in CharacterInfo.Config.Description do
+        } in Description do
             local SectionContainer = Templates.InfoSection:Clone()
             SectionContainer.LayoutOrder = SectionIndex
             SectionContainer.Parent = InfoContainer
