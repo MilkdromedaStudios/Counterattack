@@ -92,7 +92,18 @@ return {
             Label.Text = GameMode.GetActiveMode().Name.." · "..(Count == 1 and "fighter left" or "fighters left")
         end
 
+        local DefaultColor=Label.TextColor3
         local function Refresh()
+            if State.Value=="InRound" and GameMode.IsTeamBattle() then
+                local team=game:GetService("Players").LocalPlayer:GetAttribute("ShowdownTeam")
+                local red=workspace:GetAttribute("ShowdownRedAlive") or 0
+                local blue=workspace:GetAttribute("ShowdownBlueAlive") or 0
+                TimeLabel.Text=Utils.Math.ConvertToMinSec(math.ceil(TimeRemaining.Value))
+                Label.Text="RED "..red.."  |  BLUE "..blue..(team and (" · YOU: "..team:upper()) or "")
+                Label.TextColor3=team=="Red" and Color3.fromRGB(255,100,115) or team=="Blue" and Color3.fromRGB(100,175,255) or DefaultColor
+                return
+            end
+            Label.TextColor3=DefaultColor
             if ShowFighterCount() and State.Value == "InRound" then
                 InRoundDisplay()
                 return
@@ -121,6 +132,9 @@ return {
         Fighters.ChildAdded:Connect(Refresh)
         Fighters.ChildRemoved:Connect(Refresh)
         workspace:GetAttributeChangedSignal("ShowdownMode"):Connect(Refresh)
+        workspace:GetAttributeChangedSignal("ShowdownRedAlive"):Connect(Refresh)
+        workspace:GetAttributeChangedSignal("ShowdownBlueAlive"):Connect(Refresh)
+        game:GetService("Players").LocalPlayer:GetAttributeChangedSignal("ShowdownTeam"):Connect(Refresh)
 
         Refresh()
     end,

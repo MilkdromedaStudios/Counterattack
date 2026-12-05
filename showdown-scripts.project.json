@@ -34,6 +34,10 @@
         "MeterService": {
           "$path": "src/ReplicatedStorage/Modules/MeterService.luau",
           "$ignoreUnknownInstances": true
+        },
+        "CombatUtils": {
+          "$path": "src/ReplicatedStorage/Modules/CombatUtils.luau",
+          "$ignoreUnknownInstances": true
         }
       },
       "Assets": {
@@ -160,6 +164,10 @@
         "$ignoreUnknownInstances": true,
         "Ability": {
           "$path": "src/ReplicatedStorage/Classes/Ability",
+          "$ignoreUnknownInstances": true
+        },
+        "Hitbox": {
+          "$path": "src/ReplicatedStorage/Classes/Hitbox.luau",
           "$ignoreUnknownInstances": true
         }
       },

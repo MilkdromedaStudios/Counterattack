@@ -204,8 +204,9 @@ GameMode.Modes = {
     Mystery = {Name="Mystery Fighters", Description="A random public Showdown fighter each round.", RandomFighter=true, HealthScale=1, CooldownScale=1},
     Glass = {Name="Glass Cannon", Description="45% normal health. Every hit matters.", HealthScale=0.45, CooldownScale=1},
     Frenzy = {Name="Ability Frenzy", Description="Ability cooldowns are 40% shorter.", HealthScale=1, CooldownScale=0.6},
+    Teams = {Name="Team Showdown", Description="Red vs Blue. Eliminate the opposing team!", TeamBattle=true, Seconds=180, HealthScale=1, CooldownScale=1},
 }
-GameMode.ModePool = {"Classic","Blitz","Mystery","Glass","Frenzy"}
+GameMode.ModePool = {"Classic","Blitz","Mystery","Glass","Frenzy","Teams"}
 
 -- Shared by direct player hits, bots and damaging status effects.
 -- Negative values (healing) and zero are deliberately never scaled.
@@ -220,6 +221,72 @@ end
 
 function GameMode.GetActiveMode()
     return GameMode.GetMode(workspace:GetAttribute("ShowdownMode"))
+end
+
+-- The engine's Killer role is unchanged; a team identity exists only for this round.
+function GameMode.IsTeamBattle(): boolean
+    return GameMode.Enabled and GameMode.UseRounds and GameMode.GetActiveMode().TeamBattle==true
+end
+
+function GameMode.GetTeam(char: Model?): string?
+    if not char then return nil end
+    local team=char:GetAttribute("ShowdownTeam")
+    return (team=="Red" or team=="Blue") and team or nil
+end
+
+-- Used before callbacks as well as before applying damage. No friendly-fire override
+-- may bypass this rule. Outside Team Showdown, existing combat rules are unchanged.
+function GameMode.CanFight(source: Model?, target: Model?): boolean
+    if not GameMode.IsTeamBattle() then return true end
+    local a,b=GameMode.GetTeam(source),GameMode.GetTeam(target)
+    return a~=nil and b~=nil and a~=b
+end
+
+function GameMode.AssignTeam(char: Model, team: string)
+    assert(RunService:IsServer(),"Team assignment is server-only")
+    assert(team=="Red" or team=="Blue","Unknown team")
+    char:SetAttribute("ShowdownTeam",team)
+    local old=char:FindFirstChild("ShowdownTeamHighlight")
+    if old then old:Destroy() end
+    local highlight=Instance.new("Highlight")
+    highlight.Name="ShowdownTeamHighlight"
+    highlight.DepthMode=Enum.HighlightDepthMode.Occluded
+    highlight.FillColor=team=="Red" and Color3.fromRGB(255,65,85) or Color3.fromRGB(65,155,255)
+    highlight.OutlineColor=highlight.FillColor
+    highlight.FillTransparency=0.84
+    highlight.OutlineTransparency=0.15
+    highlight.Adornee=char
+    highlight.Parent=char
+end
+
+function GameMode.TeamCounts(fighters: {Model})
+    local counts={Red=0,Blue=0}
+    local health={Red=0,Blue=0}
+    for _,char in fighters do
+        local team=GameMode.GetTeam(char)
+        local hum=char:FindFirstChildWhichIsA("Humanoid")
+        if team and hum and hum.Health>0 and hum.MaxHealth>0 then
+            counts[team]+=1
+            health[team]+=hum.Health/hum.MaxHealth
+        end
+    end
+    return counts,health
+end
+
+function GameMode.SmallerTeam(counts, rng: Random): string
+    if counts.Red<counts.Blue then return "Red" end
+    if counts.Blue<counts.Red then return "Blue" end
+    return rng:NextInteger(1,2)==1 and "Red" or "Blue"
+end
+
+function GameMode.TeamWinner(counts,health,timedOut: boolean): string?
+    if counts.Red==0 and counts.Blue==0 then return "Draw" end
+    if counts.Red==0 then return "Blue" end
+    if counts.Blue==0 then return "Red" end
+    if not timedOut then return nil end
+    if counts.Red~=counts.Blue then return counts.Red>counts.Blue and "Red" or "Blue" end
+    if math.abs(health.Red-health.Blue)<=0.0001 then return "Draw" end
+    return health.Red>health.Blue and "Red" or "Blue"
 end
 
 function GameMode.PickMode(previous: string?, rng: Random?): string

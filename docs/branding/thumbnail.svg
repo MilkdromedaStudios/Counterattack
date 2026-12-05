@@ -33,7 +33,7 @@
 <text x="-3" y="380" font-size="76" letter-spacing="-3" font-weight="900" fill="url(#steel)">SHOWDOWN</text>
 <text x="0" y="424" fill="#f4b1a4" font-size="18" letter-spacing="3">LEGENDS COLLIDE.</text>
 <text x="0" y="453" fill="#b5bfd4" font-size="19" letter-spacing="2">ONE ARENA. ONE CHAMPION.</text>
-<g transform="translate(0 489)" font-size="14" font-weight="700" letter-spacing="1" fill="#d9e4f6"><rect width="145" height="36" rx="3" fill="#141d30" stroke="#4d77aa"/><text x="72.5" y="23" text-anchor="middle">68 FIGHTERS*</text><rect x="156" width="132" height="36" rx="3" fill="#251729" stroke="#754b99"/><text x="222" y="23" text-anchor="middle">5 MODES</text><rect x="299" width="176" height="36" rx="3" fill="#2a161d" stroke="#9c454c"/><text x="387" y="23" text-anchor="middle">20-FIGHTER ARENA</text></g>
+<g transform="translate(0 489)" font-size="14" font-weight="700" letter-spacing="1" fill="#d9e4f6"><rect width="145" height="36" rx="3" fill="#141d30" stroke="#4d77aa"/><text x="72.5" y="23" text-anchor="middle">68 FIGHTERS*</text><rect x="156" width="132" height="36" rx="3" fill="#251729" stroke="#754b99"/><text x="222" y="23" text-anchor="middle">6 MODES</text><rect x="299" width="176" height="36" rx="3" fill="#2a161d" stroke="#9c454c"/><text x="387" y="23" text-anchor="middle">20-FIGHTER ARENA</text></g>
 <text x="0" y="549" fill="#9da8bd" font-size="12">*Roster modules, including restricted characters.</text>
 </g><path d="M0 0H1280V7H0Z" fill="url(#red)"/><path d="M0 713H1280V720H0Z" fill="url(#red)"/>
 </svg>

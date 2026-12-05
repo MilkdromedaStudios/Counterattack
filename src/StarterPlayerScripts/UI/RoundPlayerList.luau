@@ -110,7 +110,13 @@ function RoundPlayerList._InitUI(Char: Model)
             Card.PortraitOutline.ImageColor3 = Color3.fromRGB(255, 255, 127)
             Card.PlayerName.Text = Character.Name.." (You)"
         else
-            Card.PlayerName.Text = Character.Name
+            local team=GameMode.IsTeamBattle() and GameMode.GetTeam(Character)
+            Card.PlayerName.Text = team and (team.." · "..Character.Name) or Character.Name
+            if team then
+                local tint=team=="Red" and Color3.fromRGB(255,100,115) or Color3.fromRGB(100,175,255)
+                Card.CharacterName.TextColor3=tint
+                Card.PortraitOutline.ImageColor3=tint
+            end
 
             local PlayerConns = {}
 

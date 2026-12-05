@@ -347,7 +347,7 @@ local function PickTarget(bot, now: number): Model?
     local best, bestScore = nil, math.huge
     local currentScore = math.huge
     for _, other in GameMode.GetAliveFighters() do
-        if other == bot.char then continue end
+        if other == bot.char or not GameMode.CanFight(bot.char,other) then continue end
         local root = other:FindFirstChild("HumanoidRootPart")
         if not root then continue end
         local dist = (root.Position - pos).Magnitude
@@ -366,7 +366,7 @@ local function PickTarget(bot, now: number): Model?
         if score < bestScore then best, bestScore = other, score end
     end
     -- Sticky: only swap when the new target is clearly better or the timer ran out.
-    if bot.target and Alive(bot.target) and now < bot.targetUntil and currentScore < bestScore + 20 then
+    if bot.target and Alive(bot.target) and GameMode.CanFight(bot.char,bot.target) and now < bot.targetUntil and currentScore < bestScore + 20 then
         return bot.target
     end
     return best
@@ -376,7 +376,7 @@ end
 local function Threats(bot, radius: number): {Vector3}
     local list = {}
     for _, other in GameMode.GetAliveFighters() do
-        if other == bot.char then continue end
+        if other == bot.char or not GameMode.CanFight(bot.char,other) then continue end
         local root = other:FindFirstChild("HumanoidRootPart")
         if root and (root.Position - bot.root.Position).Magnitude <= radius then
             table.insert(list, root.Position)
@@ -539,7 +539,7 @@ local function Think(bot, now: number)
 
     -- Re-think who to fight a couple of times a second, or at once if the target died.
     local target = bot.target
-    if now >= bot.retargetAt or not Alive(target) then
+    if now >= bot.retargetAt or not Alive(target) or not GameMode.CanFight(bot.char,target) then
         bot.retargetAt = now + BotManager.Random:NextNumber(0.5, 0.9)
         target = PickTarget(bot, now)
     end
@@ -667,11 +667,18 @@ function BotManager.FillRound(humans: number, mode): number
     end
 
     local spawned = 0
+    local counts=GameMode.TeamCounts(GameMode.GetAliveFighters())
     for i = 1, wanted do
         local ok, bot = pcall(SpawnBot, pool[(i - 1) % #pool + 1], i, mode)
         if ok and bot then
             spawned += 1
             bot.char:SetAttribute("ShowdownCooldownScale", mode.CooldownScale)
+            if mode.TeamBattle then
+                local team=GameMode.SmallerTeam(counts,rng)
+                counts[team]+=1
+                GameMode.AssignTeam(bot.char,team)
+                bot.hum.DisplayName=team.." · "..bot.hum.DisplayName
+            end
         elseif not ok then
             warn("[BotManager] A bot failed to spawn: "..tostring(bot))
         end

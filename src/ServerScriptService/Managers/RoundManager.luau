@@ -660,6 +660,9 @@ function RoundManager._StartRoyaleRound(force: boolean?)
     local modeId = GameMode.PickMode(RoundManager.LastMode,RoundManager.ModeRandom)
     workspace:SetAttribute("ShowdownMode",modeId)
     local mode=GameMode.GetActiveMode()
+    workspace:SetAttribute("ShowdownRedAlive",nil)
+    workspace:SetAttribute("ShowdownBlueAlive",nil)
+    for _,player in Players:GetPlayers() do player:SetAttribute("ShowdownTeam",nil) end
     -- Fresh round state.
     RoundManager.CurrentRound = {
         Killers = {},
@@ -671,6 +674,7 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         SoloTest = false,
         StartingCount = 0,
         IntroFinished = false,
+        TeamByUserId = {},
     }
     for _, Value in PlayersRemaining:GetChildren() do
         Value:Destroy()
@@ -709,6 +713,25 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         return
     end
 
+    -- Shuffle successful human spawns, then balance them before bots fill the sides.
+    if mode.TeamBattle then
+        local humans=table.clone(RoundManager.CurrentRound.PlayersAccepted)
+        for i=#humans,2,-1 do
+            local j=RoundManager.ModeRandom:NextInteger(1,i)
+            humans[i],humans[j]=humans[j],humans[i]
+        end
+        local counts={Red=0,Blue=0}
+        for _,player in humans do
+            if player.Parent and player.Character and RoundManager.Utils.IsFighting(player) then
+                local team=GameMode.SmallerTeam(counts,RoundManager.ModeRandom)
+                counts[team]+=1
+                RoundManager.CurrentRound.TeamByUserId[player.UserId]=team
+                player:SetAttribute("ShowdownTeam",team)
+                GameMode.AssignTeam(player.Character,team)
+            end
+        end
+    end
+
     RoundManager.LastMode = modeId
     RoundState.Value = "InRound"
     workspace:SetAttribute("LMS", false)
@@ -729,6 +752,11 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         RoundManager.Utils.Trace(("Added %d bot(s)."):format(BotCount))
     end
     RoundManager.CurrentRound.StartingCount = Spawned + BotCount
+    if mode.TeamBattle then
+        local counts=GameMode.TeamCounts(GameMode.GetAliveFighters())
+        workspace:SetAttribute("ShowdownRedAlive",counts.Red)
+        workspace:SetAttribute("ShowdownBlueAlive",counts.Blue)
+    end
 
     --[=[
         A round with fewer than two fighters has no last-one-standing to find.
@@ -765,7 +793,10 @@ function RoundManager._StartRoyaleRound(force: boolean?)
         TimeManager.CanDecreaseTime = false --thawed by `PlayIntro`
         TimeManager.OnTimerEnd = function()
             local winner = "Draw"
-            if modeId=="Blitz" and not RoundManager.CurrentRound.SoloTest then
+            if mode.TeamBattle and not RoundManager.CurrentRound.SoloTest then
+                local counts,health=GameMode.TeamCounts(GameMode.GetAliveFighters())
+                winner=GameMode.TeamWinner(counts,health,true) or "Draw"
+            elseif modeId=="Blitz" and not RoundManager.CurrentRound.SoloTest then
                 local best=-1
                 local tied=false
                 for _,char in GameMode.GetAliveFighters() do
@@ -816,6 +847,9 @@ end
 function RoundManager.Utils.ReturnToIntermission()
     RoundState.Value = "Lobby"
     workspace:SetAttribute("ShowdownMode",nil)
+    workspace:SetAttribute("ShowdownRedAlive",nil)
+    workspace:SetAttribute("ShowdownBlueAlive",nil)
+    for _,player in Players:GetPlayers() do player:SetAttribute("ShowdownTeam",nil) end
     TimeManager.SetTime(GameMode.GetLobbyTime())
     TimeManager.CanDecreaseTime = true
     TimeManager.OnTimerEnd = function()
@@ -980,6 +1014,19 @@ function RoundManager.Utils.CheckForRoyaleWin()
 
     if RoundManager.CurrentRound.IntroFinished ~= true then return end
     local Alive = GameMode.GetAliveFighters()
+    if GameMode.IsTeamBattle() then
+        local counts,health=GameMode.TeamCounts(Alive)
+        workspace:SetAttribute("ShowdownRedAlive",counts.Red)
+        workspace:SetAttribute("ShowdownBlueAlive",counts.Blue)
+        if RoundManager.CurrentRound.SoloTest then
+            if counts.Red+counts.Blue==0 then RoundManager.Callables.EndRound("Draw") end
+            return
+        end
+        local winner=GameMode.TeamWinner(counts,health,false)
+        if winner then RoundManager.Callables.EndRound(winner) end
+        -- Teams intentionally keep playing even if the remaining allies are bots.
+        return
+    end
 
     if #Alive <= 0 then
         RoundManager.Callables.EndRound("Draw")
@@ -1097,7 +1144,7 @@ end
     come and go through it — so this is a no-op when `UseRounds` is off. Calling it there
     would tear down the arena everyone is standing in.
 ]=]
-function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Bots" | "Survivors" | "Killer")
+function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Bots" | "Red" | "Blue" | "Survivors" | "Killer")
     if GameMode.Enabled and not GameMode.UseRounds then
         return
     end
@@ -1194,6 +1241,9 @@ function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Bots" | "Sur
 
     Utils.Player.Fade(Utils.Player.GetLoadedPlayers(), "Out", 0.7, true)
     workspace:SetAttribute("ShowdownMode",nil)
+    workspace:SetAttribute("ShowdownRedAlive",nil)
+    workspace:SetAttribute("ShowdownBlueAlive",nil)
+    for _,player in Players:GetPlayers() do player:SetAttribute("ShowdownTeam",nil) end
 
     TimeManager.OnTimerEnd = function()
         RoundManager.Utils.OnLobbyTimerEnd()
@@ -1213,21 +1263,25 @@ end
 ]=]
 function RoundManager.Utils.GrantRoyaleRewards(winner: Player | string)
     local WinnerName = typeof(winner) == "Instance" and winner.Name or nil
+    local teamMode=GameMode.IsTeamBattle()
+    local teamWinner=teamMode and (winner=="Red" or winner=="Blue") and winner or nil
 
     for _, Player: Player in RoundManager.CurrentRound.PlayersAccepted do
         if not Player or not Player.Parent then
             continue
         end
 
-        if Player == winner then
+        local won=Player==winner or (teamWinner~=nil and RoundManager.CurrentRound.TeamByUserId[Player.UserId]==teamWinner)
+        if won then
             CommonFunctions.UpdatePlayerStat(Player, "KillerStats.KillerWins", 1)
             CommonFunctions.GrantRewardToPlayer(Player, GameMode.Config.WinReward)
 
             task.defer(function()
-                CommonFunctions.CompleteAchievement(Player, "Rounds.LastOneBreathing")
+                if not teamMode then CommonFunctions.CompleteAchievement(Player, "Rounds.LastOneBreathing") end
                 CommonFunctions.IncrementAchievementProgress(Player, "Rounds.Champion", 1)
             end)
         else
+            if teamMode and teamWinner then CommonFunctions.UpdatePlayerStat(Player,"KillerStats.KillerLosses",1) end
             CommonFunctions.GrantRewardToPlayer(Player, GameMode.Config.ParticipationReward)
         end
 
@@ -1238,7 +1292,9 @@ function RoundManager.Utils.GrantRoyaleRewards(winner: Player | string)
         end)
     end
 
-    if WinnerName then
+    if teamWinner then
+        RoundManager.Utils.Broadcast(teamWinner.." Team wins Team Showdown!")
+    elseif WinnerName then
         RoundManager.Utils.Broadcast(WinnerName.." wins "..GameMode.GetActiveMode().Name.."!")
     elseif winner=="Bots" then
         RoundManager.Utils.Broadcast("The bots win "..GameMode.GetActiveMode().Name.."!")
@@ -1290,7 +1346,7 @@ function RoundManager.Callables._OnPlayerDeath(dead: Player, wasKiller: boolean?
         -- Their streak is over. Whoever killed them keeps theirs.
         RoundManager.CurrentRound.Killstreaks[dead.UserId] = nil
 
-        CommonFunctions.UpdatePlayerStat(dead, "KillerStats.KillerLosses", 1)
+        if not GameMode.IsTeamBattle() then CommonFunctions.UpdatePlayerStat(dead, "KillerStats.KillerLosses", 1) end
 
         local DeadValue = PlayersRemaining:FindFirstChild(tostring(dead.UserId))
         if DeadValue then

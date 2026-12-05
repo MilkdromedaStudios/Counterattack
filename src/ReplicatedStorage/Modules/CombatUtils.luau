@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Utils = require(ReplicatedStorage.Modules.Utils)
+local GameMode = require(ReplicatedStorage.Modules.GameMode)
 
 local CommonFunctions = RunService:IsServer() and require(ServerScriptService.System.CommonFunctions) or nil
 
@@ -49,7 +50,7 @@ function CombatUtils.GetFightersInRadius(origin: Vector3, radius: number, exclud
     local Found = {}
 
     for _, Char: Model in workspace.Players:GetChildren() do
-        if Char == exclude then
+        if Char == exclude or (exclude and not GameMode.CanFight(exclude,Char)) then
             continue
         end
 
@@ -259,7 +260,7 @@ function CombatUtils.CreateZone(settings: ZoneSettings)
 
             for _, Char: Model in Inside do
                 local Humanoid = Char:FindFirstChildWhichIsA("Humanoid")
-                if not Humanoid then
+                if not Humanoid or (OwnerChar and not GameMode.CanFight(OwnerChar,Char)) then
                     continue
                 end
 

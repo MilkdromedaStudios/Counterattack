@@ -25,9 +25,9 @@ A fast-paced Roblox free-for-all arena fighter. Choose your fighter, master thei
 
 ## The arena
 
-No opposing teams. No survivor class. Every fighter is a rival.
+No survivor class. Fight everyone in free-for-all modes or cooperate with your side in Team Showdown.
 
-| **68 fighter modules** | **5 rotating modes** | **20-fighter target** | **3× combat damage** |
+| **68 fighter modules** | **6 rotating modes** | **20-fighter target** | **3× combat damage** |
 |:---:|:---:|:---:|:---:|
 | A varied roster of abilities and styles | A new challenge each round | AI fills quiet servers | Fast, high-impact fights |
 
@@ -51,6 +51,7 @@ A mode is selected at random each round, with no immediate repeats.
 | **Mystery Fighters** | A temporary random Showdown fighter for the round. Saved equipment and purchases are unchanged. |
 | **Glass Cannon** | Fight with 45% of your usual maximum health. |
 | **Ability Frenzy** | Ability cooldowns are 40% shorter. |
+| **Team Showdown** | Red vs Blue. Balanced human and AI teams; shared combat blocks friendly fire. Eliminate the other team, or lead on survivors at the 180-second timeout. |
 
 ## Fighter roster
 
