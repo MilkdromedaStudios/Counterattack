@@ -29,7 +29,7 @@ local function blocked(kind, color, target, root)
         Combat.Burst(root.Position,4,color)
         return true
     end
-    return target:FindFirstChild("ForceField") or target:FindFirstChild("Effects") and target.Effects:FindFirstChild("StunSpawnProtection")
+    return target:GetAttribute("Invincible")==true or target:FindFirstChild("ForceField") or target:FindFirstChild("Effects") and target.Effects:FindFirstChild("StunSpawnProtection")
 end
 local function hit(self, target, damage, force)
     local char = self.OwnerProperties.Character
@@ -97,6 +97,7 @@ end
 ]=]
 local function perform(ctx)
     local char, root, hum = ctx.char, ctx.root, ctx.hum
+    if not ctx.valid() or not root.Parent or hum.Health<=0 or root.Anchored then return end
     pose(ctx)
     local kind, range, damage = ctx.kind, ctx.range, ctx.damage
     local origin, facing = root.Position, root.CFrame.LookVector

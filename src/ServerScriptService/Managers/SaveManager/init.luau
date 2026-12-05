@@ -130,7 +130,7 @@ function SaveManager:Init()
 	local KillerModule = Utils.Instance.GetCharacterModule("Killer", DefaultKiller, nil, false)
 
 	-- If the default killer points to a killer who doesn't exist anymore, grab the first one the game can find and use that as the default instead.
-	if not KillerModule then
+	if not KillerModule or not CharacterRegistry.IsFree("Killer",DefaultKiller) then
 
 		--[[
 			`CharacterRegistry.GetFallback` rather than the first child of the folder.
@@ -159,6 +159,10 @@ function SaveManager:Init()
 
 
 	-- Survivor slots remain empty for backwards-compatible saves only.
+	-- Paid characters must never be silently granted by an old Studio template.
+	for _,item in PurchasedFolder.Killers:GetChildren() do
+		if not CharacterRegistry.IsFree("Killer",item.Name) then item:Destroy() end
+	end
 	EquippedFolder.Survivor.Value = ""
 	PurchasedFolder.Survivors:ClearAllChildren()
 
