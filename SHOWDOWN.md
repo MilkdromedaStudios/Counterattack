@@ -84,3 +84,24 @@ Tuning is in `GameMode.Config.Bots`. It covers fill size, health, damage, speed 
 The code is in `ServerScriptService.Managers.BotManager`. It hooks into RoundManager at round start, at the intro thaw, in the win check and at round end. Bot moves run through `ShowdownCharacter.Perform`, the same code player abilities use.
 
 Status effects (slow, blind, guard, speed) only exist for players, so they don't affect bots, and bots skip guard and speed moves. Not tested in Studio yet. Check a solo round with 19 bots, a few multi-player rounds, bot pathing on each map, and server performance.
+
+## Emotes
+
+Six emotes with effects are in the shop next to T-Pose (`ReplicatedStorage.Assets.Emotes`):
+
+| Emote | Price | Animation | Effects |
+|---|---|---|---|
+| Laugh It Off | 300 | laugh | "HA!", "LOL" text popping out, sparkles, tears of joy |
+| Victory Lap | 400 | cheer | confetti bursts, gold sparkle ring, gold glow |
+| Spotlight | 500 | point | light beam from above, lit floor spot, stars, "!" over your head |
+| Disco Fever | 600 | dance | spinning mirror ball over your head, colour-cycling light and floor, rainbow sparkles |
+| Power Aura | 700 | dance 2 | flame aura, embers, pulsing shockwave rings, orange glow |
+| Storm Caller | 800 | dance 3 | storm cloud overhead, lightning striking around you with flashes and sparks, static |
+
+They use Roblox's own R6 animations and APM library music, so there's nothing to upload. Particles use Roblox's built-in textures.
+
+Effects come from `ReplicatedStorage.Modules.EmoteFX`. An emote's `Behaviour` builds them on the server, so everyone sees them, and `OnStop` clears them. Everything goes in an `EmoteFX` folder under the HumanoidRootPart, so dying or respawning cleans up too. Wave, cheer, point and laugh are one-shot animations, so `EmoteFX.LoopTrack` loops them on the client for as long as the emote plays. To make another emote, copy one of these modules and change `Config`, the IDs and the `EmoteFX.Start` block. The shop and inventory pick new modules up from the folder.
+
+`RemoteHandler.InitEmote` now gives each player their own copy of an emote. Before, every player shared one emote table, so equipping an emote made it stop working for whoever had equipped it before.
+
+Not tested in Studio yet. Check each emote's look and sound, that effects stop when you move or cancel, and that two players can use the same emote at once.
