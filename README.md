@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/branding/thumbnail.svg" alt="The Ultimate Showdown — Legends collide. One arena. One champion." width="100%">
+<img src="docs/branding/game-thumbnail.jpg" alt="The Ultimate Showdown — Legends collide. One arena. One champion." width="100%">
 
 <br>
 
-<img src="docs/branding/icon.svg" alt="TUS game emblem" width="110">
+<img src="docs/branding/game-icon.jpg" alt="TUS game emblem" width="110">
 
 # THE ULTIMATE SHOWDOWN
 
@@ -119,7 +119,7 @@ Studio server command-bar smoke tests are in [tools](tools/). Test every mode, f
 
 ## Artwork
 
-The repository artwork uses a dark cosmic-arena motif, metallic typography and ember, violet and electric-blue accents. It is promotional artwork, not an in-game screenshot.
+The cinematic icon and thumbnail use a dark cosmic-arena motif, metallic typography and ember, violet and electric-blue accents. The artwork is a generated promotional illustration, not an in-game screenshot. Scalable SVG brand marks are also available.
 
 [Branding files](docs/branding/) · [Artwork notes](docs/branding/README.md)
 
