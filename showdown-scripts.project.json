@@ -16,11 +16,22 @@
         "ShowdownPortrait": {
           "$path": "src/ReplicatedStorage/Modules/ShowdownPortrait.luau"
         },
+        "EmoteFX": {
+          "$path": "src/ReplicatedStorage/Modules/EmoteFX.luau"
+        },
         "CharacterRegistry": {
           "$path": "src/ReplicatedStorage/Modules/CharacterRegistry.luau",
           "$ignoreUnknownInstances": true
         },
         "$className": "Folder"
+      },
+      "Assets": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Emotes": {
+          "$path": "src/ReplicatedStorage/Assets/Emotes",
+          "$ignoreUnknownInstances": true
+        }
       },
       "Characters": {
         "$className": "Folder",
