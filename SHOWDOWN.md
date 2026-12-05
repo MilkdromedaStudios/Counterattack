@@ -105,3 +105,6 @@ Effects come from `ReplicatedStorage.Modules.EmoteFX`. An emote's `Behaviour` bu
 `RemoteHandler.InitEmote` now gives each player their own copy of an emote. Before, every player shared one emote table, so equipping an emote made it stop working for whoever had equipped it before.
 
 Not tested in Studio yet. Check each emote's look and sound, that effects stop when you move or cancel, and that two players can use the same emote at once.
+
+## Superman flight balance
+Flight is a short mobility burst: up to 6 seconds, 42 studs/sec, 140 studs from takeoff, 12 studs above terrain and 8 studs above launch altitude. Full fuel and actual ground contact required; minimum 8-second relaunch delay after landing. All attacks and Super Speed are blocked until landing. Stun, Grounded, missing floor, fuel exhaustion, death or a second press terminate flight. Test the toggle, landing, wall/roof collision, effects and client camera in Studio. The limits are server-driven gameplay rules, not a guarantee against client physics exploits.

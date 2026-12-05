@@ -22,6 +22,18 @@
         "CharacterRegistry": {
           "$path": "src/ReplicatedStorage/Modules/CharacterRegistry.luau",
           "$ignoreUnknownInstances": true
+        },
+        "AbilityClient": {
+          "$path": "src/ReplicatedStorage/Modules/AbilityClient.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "AbilityFX": {
+          "$path": "src/ReplicatedStorage/Modules/AbilityFX.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "MeterService": {
+          "$path": "src/ReplicatedStorage/Modules/MeterService.luau",
+          "$ignoreUnknownInstances": true
         }
       },
       "Assets": {
@@ -135,6 +147,10 @@
           },
           "Steve": {
             "$path": "src/ReplicatedStorage/Characters/Killers/Steve.luau",
+            "$ignoreUnknownInstances": true
+          },
+          "Superman": {
+            "$path": "src/ReplicatedStorage/Characters/Killers/Superman.luau",
             "$ignoreUnknownInstances": true
           }
         }
