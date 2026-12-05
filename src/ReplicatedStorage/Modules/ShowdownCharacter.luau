@@ -22,16 +22,21 @@ local function visual(a, b, color, width)
     TweenService:Create(part,TweenInfo.new(0.28),{Transparency=1}):Play()
     Debris:AddItem(part,0.35)
 end
+-- Shared by player and bot hits: a parry deflects this roster's ranged attacks, and
+-- spawn protection or a ForceField blocks everything.
+local function blocked(kind, color, target, root)
+    if target:GetAttribute("ShowdownParryUntil") and target:GetAttribute("ShowdownParryUntil") > workspace:GetServerTimeNow() and (kind == "beam" or kind == "burst" or kind == "blast") then
+        Combat.Burst(root.Position,4,color)
+        return true
+    end
+    return target:FindFirstChild("ForceField") or target:FindFirstChild("Effects") and target.Effects:FindFirstChild("StunSpawnProtection")
+end
 local function hit(self, target, damage, force)
     local char = self.OwnerProperties.Character
     local root = target:FindFirstChild("HumanoidRootPart")
     local hum = target:FindFirstChildWhichIsA("Humanoid")
     if self.Owner.Character ~= char or not root or not hum or hum.Health <= 0 or not eligible(char,target) then return false end
-    if target:GetAttribute("ShowdownParryUntil") and target:GetAttribute("ShowdownParryUntil") > workspace:GetServerTimeNow() and (self.Kind == "beam" or self.Kind == "burst" or self.Kind == "blast") then
-        Combat.Burst(root.Position,4,self.Color)
-        return false
-    end
-    if target:FindFirstChild("ForceField") or target:FindFirstChild("Effects") and target.Effects:FindFirstChild("StunSpawnProtection") then return false end
+    if blocked(self.Kind, self.Color, target, root) then return false end
     Common.DamagePlayer({SourcePlayer=self.Owner,TargetHumanoid=hum,Damage=damage,Reason=self.Name,KnockbackDirection=force or Vector3.zero,KnockbackMagnitude=force and 12 or 1})
     return true
 end
@@ -40,10 +45,11 @@ local function clear(char, target, a, b)
 end
 -- Animate the actual R6 rig with short, server-replicated joint poses.
 -- C0 is restored before the next attack; the engine's normal R6 walk/run tracks remain in control.
-local function pose(self,char)
+local function pose(ctx)
+    local char=ctx.char
     local seed=0
-    for i=1,#self.Name do seed=(seed*31+string.byte(self.Name,i))%997 end
-    local kind=self.Kind
+    for i=1,#ctx.name do seed=(seed*31+string.byte(ctx.name,i))%997 end
+    local kind=ctx.kind
     local angles={
         ["Right Shoulder"]=Vector3.new(-65-seed%24,12+seed%15,20),
         ["Left Shoulder"]=Vector3.new(-18-seed%18,-12,-15),
@@ -60,7 +66,7 @@ local function pose(self,char)
         angles["Left Hip"]=Vector3.new(-40,0,0)
     elseif kind=="beam" or kind=="burst" or kind=="blast" then
         angles["Right Shoulder"]=Vector3.new(-93,0,5)
-    elseif self.Name:find("Kick") or self.Name:find("Boot") then
+    elseif ctx.name:find("Kick") or ctx.name:find("Boot") then
         angles["Right Hip"]=Vector3.new(-72,0,10)
     end
     for name,angle in pairs(angles) do
@@ -82,14 +88,17 @@ local function pose(self,char)
         end)
     end
 end
-local function cast(self)
-    if not RunService:IsServer() then return end
-    local char = self.OwnerProperties.Character
-    local root = self.OwnerProperties.HRP
-    local hum = self.OwnerProperties.Humanoid
-    if self.Owner.Character ~= char or not root or not root.Parent or not hum or hum.Health<=0 then return end
-    pose(self,char)
-    local kind, range, damage = self.Kind, self.Range, self.Damage
+--[=[
+    One move, for a player's Ability (cast below) or a bot (ServerScriptService.Managers.BotManager).
+    ctx: char, root, hum, name, kind, range, damage, color, and
+      valid()                       -> is the caster still the same live body
+      hit(target, damage, force?)   -> deal damage, true if it landed
+      later(seconds, fn)            -> schedule a follow-up hit, cancelled with the caster
+]=]
+local function perform(ctx)
+    local char, root, hum = ctx.char, ctx.root, ctx.hum
+    pose(ctx)
+    local kind, range, damage = ctx.kind, ctx.range, ctx.damage
     local origin, facing = root.Position, root.CFrame.LookVector
     if kind=="guard" or kind=="parry" or kind=="speed" or kind=="stealth" or kind=="heal" then
         if kind=="guard" then Combat.ApplyEffectTo(char,"Resistance",4,5)
@@ -109,7 +118,7 @@ local function cast(self)
                 end
             end)
         else hum.Health=math.min(hum.MaxHealth,hum.Health+hum.MaxHealth*0.13) end
-        Combat.Burst(origin,5,self.Color)
+        Combat.Burst(origin,5,ctx.color)
         return
     end
     if kind=="dash" or kind=="car" or kind=="vault" then
@@ -136,16 +145,16 @@ local function cast(self)
         end
         local seen={}
         for i=0,5 do
-            self:AddConnection(task.delay(i*0.09,function()
-                if self.Owner.Character~=char or not root.Parent or hum.Health<=0 then return end
+            ctx.later(i*0.09,function()
+                if not ctx.valid() or not root.Parent or hum.Health<=0 then return end
                 for _,target in Combat.GetFightersInRadius(root.Position,6,char) do
                     local tr=target:FindFirstChild("HumanoidRootPart")
                     if tr and not seen[target] and clear(char,target,root.Position,tr.Position) then
-                        seen[target]=true; hit(self,target,damage,root.CFrame.LookVector)
+                        seen[target]=true; ctx.hit(target,damage,root.CFrame.LookVector)
                     end
                 end
-                if i%2==0 then Combat.Burst(root.Position,3,self.Color) end
-            end))
+                if i%2==0 then Combat.Burst(root.Position,3,ctx.color) end
+            end)
         end
         return
     end
@@ -155,7 +164,7 @@ local function cast(self)
         local params=RaycastParams.new(); params.FilterType=Enum.RaycastFilterType.Exclude; params.FilterDescendantsInstances={char}
         local result=workspace:Raycast(origin,facing*range,params)
         center=result and result.Position or origin+facing*range
-        visual(origin,center,self.Color,0.35)
+        visual(origin,center,ctx.color,0.35)
         range=10; area=true
     end
     local targets=Combat.GetFightersInRadius(center,range,char)
@@ -171,32 +180,45 @@ local function cast(self)
             if not area then break end
         end
     end
-    if area then Combat.Burst(center,range,self.Color)
+    if area then Combat.Burst(center,range,ctx.color)
     else
         local tr=selected[1] and selected[1]:FindFirstChild("HumanoidRootPart")
-        visual(origin,tr and tr.Position or origin+facing*range,self.Color,kind=="beam" and 0.55 or 0.24)
+        visual(origin,tr and tr.Position or origin+facing*range,ctx.color,kind=="beam" and 0.55 or 0.24)
     end
     for _,target in selected do
-        if kind=="reveal" then Combat.RevealToEveryone(target,5,self.Color); continue end
+        if kind=="reveal" then Combat.RevealToEveryone(target,5,ctx.color); continue end
         local tr=target:FindFirstChild("HumanoidRootPart")
         local direction=tr.Position-origin
         if direction.Magnitude>0.01 then direction=direction.Unit else direction=facing end
         if kind=="combo" or kind=="burst" then
             for i=0,2 do
-                self:AddConnection(task.delay(i*0.12,function()
-                    if self.Owner.Character~=char or not root.Parent or hum.Health<=0 or not tr.Parent then return end
+                ctx.later(i*0.12,function()
+                    if not ctx.valid() or not root.Parent or hum.Health<=0 or not tr.Parent then return end
                     if (tr.Position-root.Position).Magnitude<=range+2 and clear(char,target,root.Position,tr.Position) then
-                        visual(root.Position,tr.Position,self.Color,0.2)
-                        hit(self,target,damage/3)
+                        visual(root.Position,tr.Position,ctx.color,0.2)
+                        ctx.hit(target,damage/3)
                     end
-                end))
+                end)
             end
-        elseif hit(self,target,damage,kind=="pull" and -direction or (kind=="area" and direction or nil)) then
+        elseif ctx.hit(target,damage,kind=="pull" and -direction or (kind=="area" and direction or nil)) then
             if kind=="snare" then Combat.ApplyEffectTo(target,"Slowness",3,2.5)
             elseif kind=="blind" then Combat.ApplyEffectTo(target,"Blindness",1,2.5)
             elseif kind=="pull" then Combat.ApplyEffectTo(target,"Slowness",2,1.5) end
         end
     end
+end
+local function cast(self)
+    if not RunService:IsServer() then return end
+    local char = self.OwnerProperties.Character
+    local root = self.OwnerProperties.HRP
+    local hum = self.OwnerProperties.Humanoid
+    if self.Owner.Character ~= char or not root or not root.Parent or not hum or hum.Health<=0 then return end
+    perform({
+        char=char, root=root, hum=hum, name=self.Name, kind=self.Kind, range=self.Range, damage=self.Damage, color=self.Color,
+        valid=function() return self.Owner.Character==char end,
+        hit=function(target, damage, force) return hit(self,target,damage,force) end,
+        later=function(seconds, fn) self:AddConnection(task.delay(seconds,fn)) end,
+    })
 end
 local descriptions={
  melee="Forward close-range strike", beam="Aimed ranged strike", burst="Three-hit aimed volley", blast="Explodes at the first surface hit", area="Area attack with knockback", dash="Forward charge that hits each opponent once", vault="Vault forward and upward, striking nearby opponents", car="Batmobile charge that hits each opponent once", combo="Three-hit close-range combo", snare="Hit and slow the target", pull="Pull and slow a target", blind="Area attack that obscures vision", reveal="Reveal nearby fighters", guard="Reduce incoming damage for five seconds", parry="Deflect this roster's ranged attacks for two seconds; resist other damage", speed="Movement boost for four seconds", stealth="Brief invisibility", heal="Restore 13% maximum health"
@@ -214,4 +236,8 @@ function Factory.New(data)
     local price = (data.Name=="Batman" or data.Name=="Jackie Chan") and 0 or math.clamp(math.round(data.Health/100)*250,2000,6000)
     return Character.CreateKiller({Config={Name=data.Name,Quote=data.Name,Description=description,Role=data.Role,Difficulty=3,Price=price,Render="",ShowdownRoster=true,ShowdownAccent=color},GameplayConfig={Health=data.Health,BaseSpeed=data.Speed,SprintSpeedMultiplier=data.Sprint/data.Speed,Abilities=abilities}})
 end
+-- For bots: run one of this roster's moves through the same code players use.
+Factory.Perform=perform
+Factory.Blocked=blocked
+Factory.Eligible=eligible
 return Factory

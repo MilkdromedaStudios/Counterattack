@@ -59,3 +59,28 @@ Mode picker smoke test: paste `tools/test-showdown-modes.luau` into the Studio s
 Exactly five public fighters are free: Nullex Voyd, Bacon Hair, Steve, Batman and Jackie Chan. Every other public fighter requires in-game currency; original paid prices remain, and the new Showdown fighters are priced according to their base health (2,000–6,000). Existing legitimate purchases are preserved. If a saved selection is no longer free and has no recorded purchase, it falls back to a starter. Mystery Fighters can temporarily assign a paid character for that round only without granting ownership. Developer/owner-only fighters remain restricted.
 
 The shop and inventory contain Fighters and Emotes only. Commander, his skin, and his model were removed from the active source tree; the registry rejects survivor content. Empty legacy save slots are kept for compatibility. The golden-copy archive is unchanged. Do not disable GameMode.Enabled to switch to the retired classic survivor gameplay. In existing Studio places, delete any leftover Commander model/module and survivor skin manually if desired; the selective overlay does not delete unknown Studio assets.
+
+## Bots
+
+A round that starts with fewer than 20 fighters is topped up with AI bots, so a lone player still drops into a 20-fighter brawl. One player is now enough to start a round. Bots are random Showdown fighters from the roster with a rig, labelled `[BOT]` over their heads. They use the same moves, poses and visuals as players.
+
+How they behave:
+- Everyone is an enemy, so bots fight each other as much as they fight you.
+- Each bot looks for the fight that suits it: the nearest visible fighter, then whoever just hit it, then anyone who's already hurt.
+- Only a couple of bots will chase the same fighter, and players count as slightly further away than they are. Players aren't the thing every bot walks towards.
+- Each bot has its own personality: aggression, when it runs, preferred range, aim and reaction time.
+- Fighting: brawlers close in and ranged fighters keep their distance. They circle, switch direction and hop, and pick the move that fits the distance.
+- Hurt bots run, heal or go stealthy, and turn and fight if cornered.
+- With nobody in sight, bots roam between spawn points.
+- Bots pathfind around walls and jump when stuck.
+
+Rounds and rewards:
+- If every player is out, the round ends and nobody gets the win.
+- A bot knocked out by a player pays a small reward (`Bots.KillReward`) and counts towards that player's killstreak.
+- Bots never touch save data.
+
+Tuning is in `GameMode.Config.Bots`. It covers fill size, health, damage, speed and cooldown scales, skill, and how much bots avoid piling onto one target or onto players. Set `Bots.Enabled = false` to turn bots off.
+
+The code is in `ServerScriptService.Managers.BotManager`. It hooks into RoundManager at round start, at the intro thaw, in the win check and at round end. Bot moves run through `ShowdownCharacter.Perform`, the same code player abilities use.
+
+Status effects (slow, blind, guard, speed) only exist for players, so they don't affect bots, and bots skip guard and speed moves. Not tested in Studio yet. Check a solo round with 19 bots, a few multi-player rounds, bot pathing on each map, and server performance.

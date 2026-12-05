@@ -152,6 +152,42 @@ GameMode.Config = {
     },
 
     ----------------------------------------------------------------------------
+    -- BOTS (ServerScriptService.Managers.BotManager)
+    ----------------------------------------------------------------------------
+
+    --[=[
+        A quiet server is a boring arena, so every round is topped up with AI fighters
+        from the Showdown roster until `FillTo` fighters are in it. Bots fight each other
+        as much as players, spread out over many fights, run when they're hurt and roam
+        when nobody's around. With bots on, one player is enough to start a round.
+    ]=]
+    Bots = {
+        Enabled = true,
+        --- Fighters per round, players included. 20 = 19 bots with one player.
+        FillTo = 20,
+        --- No bots at all once this many players are in the round.
+        OnlyBelowPlayers = 20,
+        --- Shown after a bot's fighter name above its head, so nobody mistakes it for a person.
+        NameTag = "[BOT]",
+        --- Multipliers on the fighter's own stats. Bots are a touch weaker than players.
+        HealthScale = 0.8,
+        DamageScale = 0.85,
+        SpeedScale = 1.1,
+        CooldownScale = 1.35,
+        --- 0-1: how sharp bots are (aim, reaction time). Each bot varies around this.
+        Skill = 0.6,
+        --- Studs added to a fighter's "distance" per bot already on them, so a crowd
+        --- spreads over many fights instead of piling on one.
+        CrowdPenalty = 30,
+        --- Studs added to human players' "distance": bots slightly prefer fighting each
+        --- other, so players aren't the obvious thing every bot walks towards.
+        HumanTargetPenalty = 20,
+        --- Paid to a player for knocking out a bot (less than a real kill).
+        KillReward = {Money = 8, EXP = 25, Reason = "knocking out a bot"},
+        KillsCountForStreaks = true,
+    },
+
+    ----------------------------------------------------------------------------
     -- OPEN-ARENA ONLY (`UseRounds = false`)
     ----------------------------------------------------------------------------
 
@@ -245,6 +281,11 @@ end
 ]=]
 function GameMode.GetMinimumFighters(): number
     if GameMode.Config.SoloInStudio and RunService:IsStudio() then
+        return 1
+    end
+
+    -- Bots fill the arena, so a lone player still gets a full round.
+    if GameMode.Config.Bots and GameMode.Config.Bots.Enabled then
         return 1
     end
 
