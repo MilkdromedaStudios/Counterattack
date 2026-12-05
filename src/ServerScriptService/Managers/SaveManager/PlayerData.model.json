@@ -62,7 +62,7 @@
                     "name": "Survivor",
                     "className": "StringValue",
                     "properties": {
-                        "Value": "Commander"
+                        "Value": ""
                     }
                 }
             ]
@@ -102,12 +102,7 @@
                 {
                     "name": "Survivors",
                     "className": "Folder",
-                    "children": [
-                        {
-                            "name": "Commander",
-                            "className": "NumberValue"
-                        }
-                    ]
+                    "children": []
                 }
             ]
         },

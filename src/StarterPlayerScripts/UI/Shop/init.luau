@@ -33,7 +33,7 @@ local Shop = {
     Failed = false,
     --- Guards against `Init` running twice and leaving two shop frames in the PlayerGui.
     Built = false,
-    SelectedSection = "Survivors",
+    SelectedSection = "Killers",
     SkinMenu = {
         Open = false,
         ShowingCharacter = "",
@@ -604,6 +604,7 @@ function Shop.ToggleInfoMenu(Open: boolean?)
 end
 
 local function SwitchSection(sectionName: string)
+    if sectionName~="Killers" and sectionName~="Emotes" then return end
     if not Shop.Opened or Shop.SelectedSection == sectionName then return end
 
     TweenService:Create(SideContainer, TweenInfo.new(0.5, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {Size = UDim2.fromScale(0, 1)}):Play()
@@ -895,16 +896,16 @@ function Shop:Init()
     local Container = UI.Container
     ShopContainer = Container.ShopContainer.Content
     KillerContainer = ShopContainer.Killers
-    SurvivorContainer = ShopContainer.Survivors
+    SurvivorContainer = ShopContainer:FindFirstChild("Survivors")
     EmoteContainer = ShopContainer.Emotes
     SkinContainer = Container.SkinsContainer.Content
     InfoContainer = Container.InfoContainer.Contents
 
-    Sections = {
-        KillerContainer,
-        SurvivorContainer,
-        EmoteContainer,
-    }
+    Sections = {KillerContainer, EmoteContainer}
+    if SurvivorContainer then SurvivorContainer:Destroy(); SurvivorContainer=nil end
+    local survivorTab=Container.ShopContainer.Topbar:FindFirstChild("Survivors")
+    if survivorTab then survivorTab:Destroy() end
+    for _,section in Sections do section.Visible=section.Name==Shop.SelectedSection end
 
     for _, button in Container.ShopContainer.Topbar:GetChildren() do
         if button:IsA("ImageButton") and button.Visible then
@@ -1042,7 +1043,7 @@ function Shop:Init()
     end))
     JanitorInstance:Add(Buttons.Purchase.MouseButton1Click:Connect(function()
         Sounds.PlaySound(Sounds.CommonlyUsedSounds.ButtonPress, {Volume = 0.8})
-        if not Utils.PlayerData.GetPlayerOwned(LocalPlayer, Shop.SelectedItem.Type.."s."..Shop.SelectedItem.Name) then
+        if not CharacterRegistry.IsFree(Shop.SelectedItem.Type,Shop.SelectedItem.Name) and not Utils.PlayerData.GetPlayerOwned(LocalPlayer, Shop.SelectedItem.Type.."s."..Shop.SelectedItem.Name) then
             if Shop.SelectedItem.Type == "Emote" then
                 Shop.CreateBuyWindow(Utils.Instance.GetEmoteModule(Shop.SelectedItem.Name), false, UI, Shop.SelectedItem.Card)
                 return
@@ -1214,7 +1215,7 @@ function Shop.Toggle(toggle: boolean)
             Type = "",
             Card = nil,
         }
-        Shop.SelectedSection = "Survivors"
+        Shop.SelectedSection = "Killers"
 
         if Shop.UIInstance then
             Shop.UIInstance:Destroy()
@@ -1270,7 +1271,8 @@ function Shop.OnCharButtonPress(codeName: string, info: Types.Killer | Types.Sur
     if Config.ShowdownRoster then ShowdownPortrait.Show(PreviewInstances.Render,Type,codeName) end
     PreviewInstances.Title.Text = Config.Name or codeName
 
-    ButtonsContainer.CurrentItemPrice.Text = (tonumber(Config.Price) or 0) > 0 and tostring(Config.Price).."$" or "FREE"
+    local price=CharacterRegistry.GetPrice(Type,codeName) or tonumber(Config.Price) or 0
+    ButtonsContainer.CurrentItemPrice.Text = price > 0 and tostring(price).."$" or "FREE"
 
     Shop.SelectedItem.Name = codeName
     Shop.SelectedItem.Type = Type
@@ -1686,7 +1688,7 @@ function Shop.ReloadContent(CreateCards: boolean?)
         exception while building Emotes used to prevent nothing, because it came last. Now
         a problem in any one tab leaves the other two intact, and says which it was.
     ]]
-    for _, Type in {"Killer", "Survivor", "Emote"} do
+    for _, Type in {"Killer", "Emote"} do
         local Ok, Err = pcall(SetupBatch, Type)
         if not Ok then
             warn("[Shop] The "..Type.." tab failed to build: "..tostring(Err))

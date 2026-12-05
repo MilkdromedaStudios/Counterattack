@@ -158,28 +158,9 @@ function SaveManager:Init()
 	end
 
 
-	-- Check if the listed default survivors still exists
-	local DefaultSurvivor = EquippedFolder.Survivor.Value
-	local SurvivorModule = Utils.Instance.GetCharacterModule("Survivor", DefaultSurvivor, nil, false)
-
-	-- Same deal for survivors– If the default survivor points to one whom doesn't exist anymore, grab the first one the game can find and use that as the default instead.
-	if not SurvivorModule then
-
-		-- Same reasoning as the killer fallback above: a loadable, non-Dev module rather
-		-- than whatever sorts first in the folder.
-		local Fallback = CharacterRegistry.GetFallback("Survivor")
-
-		if not Fallback then
-			error("[SaveManager:Init()] – ERROR: There are no loadable survivor modules in ReplicatedStorage/Characters/Survivors, so no default survivor can be chosen. Check the output for [CharacterRegistry] warnings.")
-		end
-
-		-- Similarly, set the default equipped survivor to one the game can actually build. This can be changed by the user to another survivor, and the game wont try to do this again unless the survivor this value points to doesn't exist again.
-		EquippedFolder.Survivor.Value = Fallback
-
-		warn("[SaveManager:Init()] – INFO: Default (template) playerdata points to a survivor which no longer exists. Substituting with '"..Fallback.."' for now. \nModify the value in 'ServerScriptService/Managers/SaveManager/PlayerData/Equipped/Survivor' if you wish to set a different default survivor.")
-
-	end
-
+	-- Survivor slots remain empty for backwards-compatible saves only.
+	EquippedFolder.Survivor.Value = ""
+	PurchasedFolder.Survivors:ClearAllChildren()
 
 	-- Also check for the default purchased killer/survivor. Note, however, that this will only apply to the template data, so bought killers by players that are to be replaced later will also be unaffected.
 
@@ -206,32 +187,6 @@ function SaveManager:Init()
 			end
 		end
 	end
-
-
-	-- Default purchased survivors:
-	for index, purchasedsurvivor in PurchasedFolder.Survivors:GetChildren() do
-
-		-- Find its module.
-		local PurchasedSurvivorModule = Utils.Instance.GetCharacterModule("Survivor", purchasedsurvivor.Name, nil, false)
-
-		-- If it doesn't exist, set its name to the default survivor instead after just one more check.
-		if not PurchasedSurvivorModule then
-
-			-- Same deal as with the killer– Check to see if theres already a valueobject tied to the default survivor. If there isn't, then assume that the sole default purchased survivor should match the default survivor.
-			if not PurchasedFolder.Survivors:FindFirstChild(DefaultSurvivor) then 
-
-				purchasedsurvivor.Name = EquippedFolder.Survivor.Value -- Re-read from the newly-updated survivor value
-				warn("[SaveManager:Init()] – INFO: Default purchased killer doesn't exist. Modifying to match default equipped killer... Change this in 'ServerScriptService/Managers/SaveManager/PlayerData/Purchased/Killer' if you wish to set your own default purchased killer.")
-
-			else
-
-				warn("[SaveManager:Init()] – WARNING: More than one default purchased killer pointed to a character which didn't exist! For stability reasons, these will be temporarily destroyed. Check 'ServerScriptService/Managers/SaveManager/PlayerData/Purchased/Killer' to diagonose any issues.")
-				purchasedsurvivor:Destroy()
-
-			end
-		end
-	end
-
 
 
 	-- Watches for players joining the game through a custom version of Players.PlayerAdded. See in Utils.Player for more information.
@@ -452,7 +407,7 @@ function SaveManager.Load(Player: Player): Folder
 			The fallback is now a character the registry can confirm exists. The template's
 			own value is the second choice, since a template can fall out of date too.
 		]=]
-		for _, Target in {"Killer", "Survivor"} do
+		for _, Target in {"Killer"} do
 			local Saved = PlayerData.Equipped[Target]
 			local Valid = type(Saved) == "string"
 				and #Saved > 0
@@ -535,18 +490,6 @@ function SaveManager.Load(Player: Player): Folder
 		end
 
 
-		-- survivors,
-		for survivor, level in PlayerData.Purchased.Survivors do
-
-			-- If the survivor doesn't exist, skip it as well. It'll likely be cleaned up later, too.
-			if Utils.Instance.GetCharacterModule("Survivor", survivor, nil, false) == nil then
-				continue
-			end
-
-			Reuse(ClonedData.Purchased.Survivors, survivor, tonumber(level))
-		end
-
-
 		-- skins,
 		for rootname, skindata in PlayerData.Purchased.Skins do
 
@@ -611,6 +554,12 @@ function SaveManager.Load(Player: Player): Folder
 	DevItemGrantingManager.CheckPlayer(Player, ClonedData)
 	BadgeItemGrantingManager.CheckPlayer(Player, ClonedData)
 
+	-- Old free selections are not proof of ownership; preserve actual purchases.
+	local selected=ClonedData.Equipped.Killer.Value
+	if not CharacterRegistry.IsFree("Killer",selected) and not ClonedData.Purchased.Killers:FindFirstChild(selected) then
+		ClonedData.Equipped.Killer.Value=CharacterRegistry.GetFallback("Killer") or "NullexVoyd"
+	end
+
 	-- Finally, nest all these instances neatly in the player for easy reference.
 	ClonedData.Parent = Player
 	SaveManager._SetupLeaderStats(ClonedData, Leaderstats)
@@ -661,7 +610,7 @@ function SaveManager.Save(Player: Player, Data: Folder)
 		local Template = script:FindFirstChild("PlayerData")
 		local TemplateEquipped = Template and Template:FindFirstChild("Equipped")
 
-		for target, equipped in { Killer = SaveFile.Equipped.Killer, Survivor = SaveFile.Equipped.Survivor } do
+		for target, equipped in { Killer = SaveFile.Equipped.Killer } do
 
 			local Module = (type(equipped) == "string" and #equipped > 0)
 				and Utils.Instance.GetCharacterModule(target, equipped, nil, false)

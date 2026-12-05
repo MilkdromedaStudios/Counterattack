@@ -567,7 +567,7 @@ function Inventory:Init()
     local Container = UI.Container
     InventoryContainer = Container.InventoryContainer.Content
     KillerContainer = InventoryContainer.Killers
-    SurvivorContainer = InventoryContainer.Survivors
+    SurvivorContainer = InventoryContainer:FindFirstChild("Survivors")
     SkinContainer = Container.SkinsContainer.Content
     EmoteContainer = InventoryContainer.Emotes
     InfoContainer = Container.InfoContainer.Contents
@@ -588,7 +588,7 @@ function Inventory:Init()
         EmoteContainer,
     }
 
-    SurvivorContainer.Visible = false
+    if SurvivorContainer then SurvivorContainer:Destroy(); SurvivorContainer=nil end
 
     --[=[
         Apply the starting section's visibility explicitly.
@@ -614,7 +614,7 @@ function Inventory:Init()
 
     local SurvivorTab = Container.InventoryContainer.Topbar:FindFirstChild("Survivors")
     if SurvivorTab then
-        SurvivorTab.Visible = false
+        SurvivorTab:Destroy()
     end
 
     for _, button in Container.InventoryContainer.Topbar:GetChildren() do
@@ -654,7 +654,7 @@ function Inventory:Init()
     Buttons.Info = ButtonsContainer.MoreInfo
 
     Equipped.EquippedKiller = Utils.PlayerData.GetPlayerEquipped(LocalPlayer, "Killer", false)
-    Equipped.EquippedSurvivor = Utils.PlayerData.GetPlayerEquipped(LocalPlayer, "Survivor", false)
+    Equipped.EquippedSurvivor = nil
 
     local JanitorInstance = Janitor.new()
     JanitorInstance:LinkToInstance(UI)
@@ -1088,7 +1088,7 @@ function Inventory.ReloadContent()
         local seen={}
         for _, module in ipairs(Ordered) do seen[module.Name]=true end
         for _, entry in CharacterRegistry.List(Type) do
-            if entry.Price <= 0 and entry.Character.Config.ShowdownRoster and not seen[entry.ModuleName] then
+            if entry.Price <= 0 and not seen[entry.ModuleName] then
                 table.insert(Ordered,entry.Module)
                 seen[entry.ModuleName]=true
             end

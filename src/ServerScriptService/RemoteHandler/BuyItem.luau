@@ -74,6 +74,11 @@ return function()
             SkinKind, SkinCharacter, SkinModule = CharacterRegistry.ResolveSkin(Module)
         end
 
+        if Kind=="Survivor" or SkinKind=="Survivor" or (Entry and (Entry.Dev or (Entry.Character.Config and Entry.Character.Config.OwnerOnly))) then
+            return false,"InvalidItem"
+        end
+        if Kind=="Killer" and Entry.Price<=0 then return false,"AlreadyOwned" end
+
         if not Kind and not SkinKind then
             warn("[BuyItem] "..SourcePlayer.Name.." tried to buy something that isn't a purchasable item: "..tostring(Module and Module:GetFullName() or Module))
             return false, "InvalidItem"
