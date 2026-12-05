@@ -1267,8 +1267,9 @@ function Shop.OnCharButtonPress(codeName: string, info: Types.Killer | Types.Sur
     local Config = info.Config or info
 
     PreviewInstances.Render.Image = Config.Render or ""
-    ShowdownPortrait.Clear(PreviewInstances.Render)
-    if Config.ShowdownRoster then ShowdownPortrait.Show(PreviewInstances.Render,Type,codeName) end
+    -- Every character with a rig gets a turning 3D preview (emotes have none: Show
+    -- clears the old one and returns false).
+    ShowdownPortrait.Show(PreviewInstances.Render,Type,codeName,{Spin=true})
     PreviewInstances.Title.Text = Config.Name or codeName
 
     local price=CharacterRegistry.GetPrice(Type,codeName) or tonumber(Config.Price) or 0
@@ -1541,7 +1542,7 @@ function Shop.ReloadContent(CreateCards: boolean?)
 
         Container.Title.Text = entry.DisplayName
         Container.CharacterRender.Image = entry.Render
-        if entry.Character.Config and entry.Character.Config.ShowdownRoster then ShowdownPortrait.Show(Container.CharacterRender,Type,Name) end
+        ShowdownPortrait.Show(Container.CharacterRender,Type,Name) -- the character's model, where it has one
         Container.Price.Text = entry.Price > 0 and tostring(entry.Price).."$" or "FREE"
 
         local CardFrame = entry.Character.Config and entry.Character.Config.CardFrame or nil

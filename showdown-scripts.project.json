@@ -18,7 +18,8 @@
         "CharacterRegistry": {
           "$path": "src/ReplicatedStorage/Modules/CharacterRegistry.luau",
           "$ignoreUnknownInstances": true
-        }
+        },
+        "$className": "Folder"
       },
       "Characters": {
         "$ignoreUnknownInstances": true,
@@ -122,15 +123,18 @@
           "Steve": {
             "$path": "src/ReplicatedStorage/Characters/Killers/Steve.luau",
             "$ignoreUnknownInstances": true
-          }
-        }
+          },
+          "$className": "Folder"
+        },
+        "$className": "Folder"
       },
       "Classes": {
         "$ignoreUnknownInstances": true,
         "Ability": {
           "$path": "src/ReplicatedStorage/Classes/Ability",
           "$ignoreUnknownInstances": true
-        }
+        },
+        "$className": "Folder"
       }
     },
     "ReplicatedFirst": {
@@ -162,7 +166,8 @@
           "ArenaFeed": {
             "$path": "src/StarterPlayerScripts/UI/ArenaFeed.luau",
             "$ignoreUnknownInstances": true
-          }
+          },
+          "$className": "Folder"
         }
       }
     },
@@ -177,7 +182,8 @@
         "SaveManager": {
           "$path": "src/ServerScriptService/Managers/SaveManager",
           "$ignoreUnknownInstances": true
-        }
+        },
+        "$className": "Folder"
       },
       "RemoteHandler": {
         "$ignoreUnknownInstances": true,
