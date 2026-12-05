@@ -178,14 +178,17 @@ local function BotHit(bot, move, target: Model, damage: number, force: Vector3?)
     local escalation = target:GetAttribute("EscalationResistance")
     if escalation then damage /= 0.1 * escalation + 1 end
 
-    hum:TakeDamage(damage)
-    pcall(CommonFunctions.RigImpulse, root, force and 12 or 1, force or Vector3.zero)
-
+    -- Credit the actual last attacker BEFORE damage can fire Died.
+    -- A bot finishing an old player hit must not award that player a kill.
+    local killer=target:FindFirstChild("Killer")
+    if killer and killer:IsA("ObjectValue") then killer.Value=nil end
     target:SetAttribute("LastBotAttacker", bot.display)
     local victim = BotManager.Bots[target]
     if victim then
         victim.lastAttacker, victim.lastHitAt = bot.char, os.clock()
     end
+    hum:TakeDamage(damage)
+    pcall(CommonFunctions.RigImpulse, root, force and 12 or 1, force or Vector3.zero)
     return true
 end
 

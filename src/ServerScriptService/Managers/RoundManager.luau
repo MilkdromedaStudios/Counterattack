@@ -69,6 +69,7 @@ local RoundManager = {
     RespawnLocks = {},
     StopLoop = false,
     Starting = false,
+    Ending = false,
     LastMode = nil,
     ModeRandom = Random.new(),
     CanSpawnKiller = true, --for debugging purposes
@@ -83,6 +84,8 @@ function RoundManager:Init()
         RoundManager.RespawnLocks[Player.UserId] = nil
         RoundManager.CurrentRound.Killstreaks[Player.UserId] = nil
         RoundManager.CurrentRound.PlayersRemaining[Player.UserId] = nil
+        local listed=PlayersRemaining:FindFirstChild(tostring(Player.UserId))
+        if listed then listed:Destroy() end
 
         --[[
             `PlayersAccepted` is only ever cleared by `EndRound`, which never runs in Free
@@ -579,8 +582,9 @@ end
 ]=]
 function RoundManager.StartRound(force: boolean?)
     if GameMode.IsRoundBased() then
-        if RoundManager.Starting or RoundState.Value == "InRound" then return end
+        if RoundManager.Starting or RoundManager.Ending or RoundState.Value == "InRound" then return end
         RoundManager.Starting = true
+        TimeManager.CanDecreaseTime = false
         local ok, err = pcall(RoundManager._StartRoyaleRound, force)
         RoundManager.Starting = false
         if not ok then
@@ -674,17 +678,24 @@ function RoundManager._StartRoyaleRound(force: boolean?)
 
     local Spawned = 0
     for _, Player: Player in LoadedPlayers do
-        local Success, Err = pcall(function()
-            -- `true` freezes them in place for the intro; `PlayIntro` thaws everyone.
-            return RoundManager.Utils.SetupFighter(Player, true)
-        end)
-
-        if Success then
-            if RoundManager.Utils.IsFighting(Player) then
-                Spawned += 1
-            end
+        local Success, Char, Problem = pcall(RoundManager.Utils.SetupFighter,Player,true)
+        if Success and Char and Player.Parent and RoundManager.Utils.IsFighting(Player) then
+            Spawned += 1
         else
-            warn("[The Ultimate Showdown] "..Player.Name.." failed to spawn: "..tostring(Err))
+            warn("[The Ultimate Showdown] "..Player.Name.." failed to spawn: "..tostring(Success and Problem or Char))
+            local id=Player.UserId
+            local connections=RoundManager.PlayerConnections[id]
+            if connections then
+                for _,conn in connections do conn:Disconnect() end
+                RoundManager.PlayerConnections[id]=nil
+            end
+            RoundManager.CurrentRound.PlayersRemaining[id]=nil
+            RoundManager.CurrentRound.Killstreaks[id]=nil
+            local index=table.find(RoundManager.CurrentRound.PlayersAccepted,Player)
+            if index then table.remove(RoundManager.CurrentRound.PlayersAccepted,index) end
+            local listed=PlayersRemaining:FindFirstChild(tostring(id))
+            if listed then listed:Destroy() end
+            if Player.Parent then pcall(PlayerManager._RespawnPlayer,Player) end
         end
     end
 
@@ -760,10 +771,10 @@ function RoundManager._StartRoyaleRound(force: boolean?)
                 for _,char in GameMode.GetAliveFighters() do
                     local player=Players:GetPlayerFromCharacter(char)
                     local hum=char:FindFirstChildWhichIsA("Humanoid")
-                    if not player or not hum or hum.MaxHealth<=0 then continue end
+                    if not hum or hum.MaxHealth<=0 or (not player and not BotManager.IsBot(char)) then continue end
                     local score=hum.Health/hum.MaxHealth
                     if score>best+0.0001 then
-                        best=score; winner=player; tied=false
+                        best=score; winner=player or "Bots"; tied=false
                     elseif math.abs(score-best)<=0.0001 then tied=true end
                 end
                 if tied then winner="Draw" end
@@ -785,12 +796,9 @@ function RoundManager._StartRoyaleRound(force: boolean?)
     -- being removed by anything other than `Humanoid.Died` still resolves the round.
     RoundManager.StopLoop = false
     RoundManager.Threads["WinCheckLoop"] = task.defer(function()
+        local round=RoundManager.CurrentRound
         while task.wait(1) do
-            if RoundManager.StopLoop then
-                RoundManager.StopLoop = false
-                break
-            end
-
+            if RoundManager.StopLoop or RoundManager.CurrentRound~=round or RoundState.Value~="InRound" then break end
             RoundManager.Utils.CheckForRoyaleWin()
         end
     end)
@@ -988,8 +996,7 @@ function RoundManager.Utils.CheckForRoyaleWin()
             end
         end
         if Humans == 0 then
-            RoundManager.Utils.Broadcast(#Alive == 1 and "A bot outlasted everyone. Better luck next round!" or "The bots win this one! "..#Alive.." of them left standing.")
-            RoundManager.Callables.EndRound("Draw")
+            RoundManager.Callables.EndRound("Bots")
             return
         end
     end
@@ -1090,16 +1097,19 @@ end
     come and go through it — so this is a no-op when `UseRounds` is off. Calling it there
     would tear down the arena everyone is standing in.
 ]=]
-function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Survivors" | "Killer")
+function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Bots" | "Survivors" | "Killer")
     if GameMode.Enabled and not GameMode.UseRounds then
         return
     end
 
     -- Already ended, or never started. Without this a death landing in the same frame as
     -- the round timer expiring pays out twice.
-    if RoundState.Value ~= "InRound" then
+    if RoundState.Value ~= "InRound" or RoundManager.Ending then
         return
     end
+    RoundManager.Ending=true
+    RoundManager.StopLoop=true
+    TimeManager.CanDecreaseTime=false
     RoundState.Value = "Lobby"
 
     --cancelling threads and disconnecting connections
@@ -1178,9 +1188,7 @@ function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Survivors" |
     end
     BotManager.Clear()
 
-    task.defer(function()
-        MapManager.DestroyCurrentMap()
-    end)
+    MapManager.DestroyCurrentMap()
 
     RoundState.Value = "Lobby"
 
@@ -1191,6 +1199,7 @@ function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Survivors" |
         RoundManager.Utils.OnLobbyTimerEnd()
     end
     TimeManager.CanDecreaseTime = true
+    RoundManager.Ending=false
 end
 
 --[=[
@@ -1231,6 +1240,8 @@ function RoundManager.Utils.GrantRoyaleRewards(winner: Player | string)
 
     if WinnerName then
         RoundManager.Utils.Broadcast(WinnerName.." wins "..GameMode.GetActiveMode().Name.."!")
+    elseif winner=="Bots" then
+        RoundManager.Utils.Broadcast("The bots win "..GameMode.GetActiveMode().Name.."!")
     else
         RoundManager.Utils.Broadcast("The round is a draw.")
     end
@@ -1274,6 +1285,7 @@ function RoundManager.Callables._OnPlayerDeath(dead: Player, wasKiller: boolean?
     end
 
     if GameMode.Enabled then
+        if not RoundManager.CurrentRound.PlayersRemaining[dead.UserId] then return end
         RoundManager.CurrentRound.PlayersRemaining[dead.UserId] = nil
         -- Their streak is over. Whoever killed them keeps theirs.
         RoundManager.CurrentRound.Killstreaks[dead.UserId] = nil
@@ -1599,7 +1611,7 @@ function RoundManager.Utils.SetupFighter(Player: Player, anchorForIntro: boolean
     local Humanoid = Char:FindFirstChildWhichIsA("Humanoid")
     if not Humanoid then
         warn("[RoundManager.Utils.SetupFighter()] "..Player.Name.."'s character (\""..EquippedKillerName.."\") has no Humanoid! Every killer rig needs one in the root of its model.")
-        return Char
+        return nil,"SetupFailed"
     end
 
     if mode.HealthScale ~= 1 then

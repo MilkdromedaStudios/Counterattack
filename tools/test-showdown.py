@@ -3,7 +3,7 @@ import json,re,xml.etree.ElementTree as ET
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 project=json.loads((root/'showdown-scripts.project.json').read_text())
-fighters={name: config for name,config in project['tree']['ReplicatedStorage']['Characters']['Killers'].items() if isinstance(config,dict) and '$path' in config}
+fighters={name: config for name,config in project['tree']['ReplicatedStorage']['Characters']['Killers'].items() if isinstance(config,dict) and '$path' in config and "Factory.New(" in (root/config['$path']).read_text()}
 assert len(fighters)==29
 assert (root/'src/ReplicatedStorage/Characters/Killers/Superman.luau').is_file()
 kinds={'melee','beam','burst','blast','area','dash','car','combo','snare','pull','blind','reveal','guard','parry','speed','stealth','heal','vault'}

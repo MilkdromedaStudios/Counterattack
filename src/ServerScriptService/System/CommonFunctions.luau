@@ -180,9 +180,7 @@ function CommonFunctions.DamagePlayer(DamageSettings: DamagePlayerSettings)
 		-- Remember the last person who hurt them so kill credit lands even when the
 		-- finishing blow comes from a status effect. In a Free For All this has to apply
 		-- to killers too, since in that mode killers are the ones dying.
-		if Char:FindFirstChild("Killer") and Role and (Role.Value == "Survivor" or (GameMode.Enabled and Role.Value == "Killer")) then
-			Char.Killer.Value = DamageSettings.SourcePlayer
-		end
+		-- Kill attribution is set only after defensive OnDamage hooks accept the hit.
 
 		-- NOTE: this used to read `0.1 * ResistanceValue`, multiplying a number by the
 		-- `NumberValue` *instance* rather than its `.Value`, which threw an arithmetic
@@ -250,6 +248,9 @@ function CommonFunctions.DamagePlayer(DamageSettings: DamagePlayerSettings)
 		    end
 		end
 	                
+		if DamageSettings.Damage > 0 and not Char:FindFirstChildOfClass("ForceField") and Char:FindFirstChild("Killer") and Role and (Role.Value == "Survivor" or (GameMode.Enabled and Role.Value == "Killer")) then
+			Char.Killer.Value = DamageSettings.SourcePlayer
+		end
 		Network:FireClientConnection(DamageSettings.SourcePlayer, "DisplayHitmarker", "REMOTE_EVENT", targetPos, DamageSettings.Damage)
 		if Utils.PlayerData.GetPlayerSetting(DamageSettings.SourcePlayer, "Miscellaneous.ImageFlashOnHit") then
 			Network:FireClientConnection(DamageSettings.SourcePlayer, "ShowJokeSettingImage", "REMOTE_EVENT", false, DamageSettings.SourcePlayer.Character.Role.Value)
@@ -361,7 +362,7 @@ function CommonFunctions.ApplyEffect(EffectSettings: ApplyEffectSettings) : Numb
 	EffectValue.Parent = CharEffects
 	
 	task.delay(EffectSettings.EffectSettings.Duration or EffectModule.Duration, function()
-		if EffectValue then
+		if EffectValue.Parent == CharEffects and char.Parent then
 			EffectModule:Remove(char)
 			EffectValue:Destroy()
 		end

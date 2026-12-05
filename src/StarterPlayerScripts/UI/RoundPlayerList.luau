@@ -46,8 +46,10 @@ function RoundPlayerList._InitUI(Char: Model)
     RoundPlayerList.UI = UI
 
     while RoundState.Value ~= "InRound" do
+        if LocalPlayer.Character~=Char or not UI.Parent then return end
         task.wait()
     end
+    if LocalPlayer.Character~=Char or not UI.Parent then return end
 
     local Conns: {[string]: RBXScriptConnection} = {}
 
@@ -92,11 +94,15 @@ function RoundPlayerList._InitUI(Char: Model)
         Card.Name = Character.Name
 
         --should show the skin portrait if equipped
-        Card.Portrait.Image = require(SkinModule or BaseModule).Config.Render
+        local ok, info=pcall(require,SkinModule or BaseModule)
+        local baseOk, base=pcall(require,BaseModule)
+        if not ok or not baseOk or not info.Config or not base.Config then Card:Destroy(); continue end
+        Card.Portrait.Image = info.Config.Render or ""
         --should show the root character's name without caring about the skin
-        Card.CharacterName.Text = require(BaseModule).Config.Name
+        Card.CharacterName.Text = base.Config.Name or Character.Name
 
         local Humanoid: Humanoid = Character:FindFirstChildWhichIsA("Humanoid")
+        if not Humanoid then Card:Destroy(); continue end
 
         if Character == LocalPlayer.Character then
             Card.PlayerHealth.TextTransparency = 1
@@ -116,7 +122,7 @@ function RoundPlayerList._InitUI(Char: Model)
 
                     Card.PlayerState.TextColor3 = Color3.fromRGB(255, 0, 0)
                     Card.PlayerState.Text = "DEAD"
-                    Card.PlayerState.TextTransparency = 1
+                    Card.PlayerState.TextTransparency = 0
 
                     Card.PlayerHealth.TextTransparency = 1
 
@@ -132,7 +138,7 @@ function RoundPlayerList._InitUI(Char: Model)
                     HealthPercentageMagnitude * 180 + 75,
                     75
                 )
-                Card.PlayerHealth.Text = tostring(HealthPercentageMagnitude * 100).."%"
+                Card.PlayerHealth.Text = tostring(math.round(math.clamp(HealthPercentageMagnitude,0,1)*100)).."%"
             end
 
             table.insert(PlayerConns, Humanoid.HealthChanged:Connect(HealthUpdate))
