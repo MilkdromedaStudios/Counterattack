@@ -523,7 +523,7 @@ local Steve: Types.Killer = Character.CreateKiller({
         Name = "Steve",
         Quote = "",
         Render = "rbxasset://textures/ui/GuiImagePlaceholder.png",
-        Price = 8200,
+        Price = 0,
 
         Role = "Trapper",
         Difficulty = 4,

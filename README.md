@@ -7,3 +7,5 @@ The Ultimate Showdown roster integrates with the existing shop, inventory, serve
 See [setup](COUNTERATTACK_SETUP.md) and [Showdown update](SHOWDOWN.md) for sync and testing instructions.
 
 Each round randomly selects Classic Showdown, Blitz, Mystery Fighters, Glass Cannon or Ability Frenzy, with no immediate repeat.
+
+Five free starter fighters; others cost in-game currency. Survivors are retired from the active game.

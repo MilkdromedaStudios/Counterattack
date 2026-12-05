@@ -53,3 +53,9 @@ Every successful round randomly chooses one of five modes; the immediately prece
 Run the scripts overlay again to update RoundManager, Time UI and Ability. Test all five modes in a multi-client Studio session; also test ties, aborted starts, disconnects, original modes and rapid repeated attacks. Runtime testing is not available here.
 
 Mode picker smoke test: paste `tools/test-showdown-modes.luau` into the Studio server command bar during a test session. This exercises the actual seeded picker 500 times and checks all five configurations. The test is supplied but has not been run here.
+
+## Fighter-only economy
+
+Exactly five public fighters are free: Nullex Voyd, Bacon Hair, Steve, Batman and Jackie Chan. Every other public fighter requires in-game currency; original paid prices remain, and the new Showdown fighters are priced according to their base health (2,000–6,000). Existing legitimate purchases are preserved. If a saved selection is no longer free and has no recorded purchase, it falls back to a starter. Mystery Fighters can temporarily assign a paid character for that round only without granting ownership. Developer/owner-only fighters remain restricted.
+
+The shop and inventory contain Fighters and Emotes only. Commander, his skin, and his model were removed from the active source tree; the registry rejects survivor content. Empty legacy save slots are kept for compatibility. The golden-copy archive is unchanged. Do not disable GameMode.Enabled to switch to the retired classic survivor gameplay. In existing Studio places, delete any leftover Commander model/module and survivor skin manually if desired; the selective overlay does not delete unknown Studio assets.

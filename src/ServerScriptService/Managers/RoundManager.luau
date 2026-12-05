@@ -1495,6 +1495,9 @@ function RoundManager.Utils.SetupFighter(Player: Player, anchorForIntro: boolean
         round entirely. Somebody with a stale save shouldn't be locked out of playing.
     ]=]
     EquippedKillerName = RoundManager.Utils.ResolveKillerFor(Player, EquippedKillerName)
+    if not CharacterRegistry.IsFree("Killer",EquippedKillerName) and not CharacterRegistry.IsOwnedBy(Player,"Killer",EquippedKillerName) then
+        EquippedKillerName="NullexVoyd"
+    end
     local mode = GameMode.IsRoundBased() and GameMode.GetActiveMode() or GameMode.GetMode("Classic")
     if mode.RandomFighter then
         local pool={}
