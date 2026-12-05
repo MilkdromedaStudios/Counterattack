@@ -162,6 +162,8 @@ type DamagePlayerSettings = {
 --- Handles resistance, weakness...
 function CommonFunctions.DamagePlayer(DamageSettings: DamagePlayerSettings)
     local Char = DamageSettings.TargetHumanoid.Parent
+    local attacker=DamageSettings.SourcePlayer and DamageSettings.SourcePlayer.Character
+    if attacker and DamageSettings.Damage>0 and not GameMode.CanFight(attacker,Char) then return end
 	local HRP: BasePart = Utils.Character.GetRootPart(Char)
     local targetPos = HRP.Position
 	local TargetPlayer = Players:GetPlayerFromCharacter(Char)

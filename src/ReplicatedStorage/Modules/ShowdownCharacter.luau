@@ -12,7 +12,7 @@ local Factory = {}
 local poses=setmetatable({}, {__mode="k"})
 local function eligible(owner, target)
     local role = target:FindFirstChild("Role")
-    return role and role.Value ~= "Spectator" and (GameMode.Enabled or role.Value ~= owner.Role.Value)
+    return role and role.Value ~= "Spectator" and GameMode.CanFight(owner,target) and (GameMode.Enabled or role.Value ~= owner.Role.Value)
 end
 local function visual(a, b, color, width)
     local length = (b-a).Magnitude

@@ -225,6 +225,7 @@ function Hitbox.New(SourcePlayer: Player, Config: Types.HitboxSettings): Types.H
 						and not TargetCharacter:GetAttribute("Executing")
 
 						and not Damaged[Humanoid]
+                        and GameMode.CanFight(Char,TargetCharacter)
 
 						and (
 							workspace:GetAttribute("FriendlyFire")
