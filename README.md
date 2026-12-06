@@ -1,12 +1,11 @@
 <div align="center">
 
-<img src="docs/branding/game-thumbnail.jpg" alt="The Ultimate Showdown — Legends collide. One arena. One champion." width="100%">
+<img src="docs/branding/readme-hero.webp" alt="The Ultimate Showdown: legends collide. One arena. One champion." width="100%">
 
-<br>
-
-<img src="docs/branding/game-icon.jpg" alt="TUS game emblem" width="110">
-
-# THE ULTIMATE SHOWDOWN
+<h1>
+<img src="docs/branding/readme-icon.webp" alt="" width="44" align="absmiddle">&nbsp;
+THE ULTIMATE SHOWDOWN
+</h1>
 
 **Legends collide. One arena. One champion.**
 
@@ -17,19 +16,26 @@ A fast-paced Roblox free-for-all arena fighter. Choose your fighter, master thei
 [![Rojo](https://img.shields.io/badge/TOOLCHAIN-ROJO-e34b4b?style=for-the-badge)](https://rojo.space/)
 [![Status: Development](https://img.shields.io/badge/STATUS-IN_DEVELOPMENT-7c3aed?style=for-the-badge)](SHOWDOWN.md)
 
-[Gameplay](#the-arena) · [Game modes](#game-modes) · [Fighter roster](#fighter-roster) · [Setup](#development-setup) · [Credits](#credits)
+<sub><b><a href="#the-arena">GAMEPLAY</a> &nbsp;·&nbsp; <a href="#game-modes">GAME MODES</a> &nbsp;·&nbsp; <a href="#fighter-roster">ROSTER</a> &nbsp;·&nbsp; <a href="#artwork">ARTWORK</a> &nbsp;·&nbsp; <a href="#development-setup">SETUP</a> &nbsp;·&nbsp; <a href="#credits">CREDITS</a></b></sub>
+
+<br>
+
+<img src="docs/branding/readme-divider.png" alt="" width="100%">
 
 </div>
-
----
 
 ## The arena
 
 No survivor class. Fight everyone in free-for-all modes or cooperate with your side in Team Showdown.
 
-| **68 fighter modules** | **6 rotating modes** | **20-fighter target** | **3× combat damage** |
-|:---:|:---:|:---:|:---:|
-| A varied roster of abilities and styles | A new challenge each round | AI fills quiet servers | Fast, high-impact fights |
+<table align="center">
+<tr>
+<td align="center" width="200"><h3>68</h3><b>FIGHTER MODULES</b><br><sub>Abilities and styles galore</sub></td>
+<td align="center" width="200"><h3>6</h3><b>ROTATING MODES</b><br><sub>A new challenge each round</sub></td>
+<td align="center" width="200"><h3>20</h3><b>FIGHTER ROUNDS</b><br><sub>AI fills quiet servers</sub></td>
+<td align="center" width="200"><h3>3×</h3><b>COMBAT DAMAGE</b><br><sub>Fast, high-impact fights</sub></td>
+</tr>
+</table>
 
 - **Last fighter standing.** Enter the arena together, battle through elimination rounds, and return to the lobby for the next showdown.
 - **Distinct combat kits.** Mix close-range attacks, beams, dashes, defensive moves, utility and special abilities.
@@ -39,6 +45,8 @@ No survivor class. Fight everyone in free-for-all modes or cooperate with your s
 - **Balanced mobility.** Flight and other movement abilities have restrictions so escaping is a tactical choice.
 
 > **Development status:** Gameplay systems are implemented in source. Complete Roblox Studio multiplayer, model, and performance testing remains necessary.
+
+<img src="docs/branding/readme-divider.png" alt="" width="100%">
 
 ## Game modes
 
@@ -53,21 +61,27 @@ A mode is selected at random each round, with no immediate repeats.
 | **Ability Frenzy** | Ability cooldowns are 40% shorter. |
 | **Team Showdown** | Red vs Blue. Balanced human and AI teams; shared combat blocks friendly fire. Eliminate the other team, or lead on survivors at the 180-second timeout. |
 
+<img src="docs/branding/readme-divider.png" alt="" width="100%">
+
 ## Fighter roster
 
 Five free starter fighters give new players a choice of playstyles.
 
-| Starter | Access |
-|---|---|
-| Nullex Voyd | Free |
-| Bacon Hair | Free |
-| Steve | Free |
-| Batman | Free |
-| Jackie Chan | Free |
+<div align="center">
+
+![Nullex Voyd: free](https://img.shields.io/badge/NULLEX_VOYD-FREE-22c55e?style=for-the-badge&labelColor=161b22)
+![Bacon Hair: free](https://img.shields.io/badge/BACON_HAIR-FREE-22c55e?style=for-the-badge&labelColor=161b22)
+![Steve: free](https://img.shields.io/badge/STEVE-FREE-22c55e?style=for-the-badge&labelColor=161b22)
+![Batman: free](https://img.shields.io/badge/BATMAN-FREE-22c55e?style=for-the-badge&labelColor=161b22)
+![Jackie Chan: free](https://img.shields.io/badge/JACKIE_CHAN-FREE-22c55e?style=for-the-badge&labelColor=161b22)
+
+</div>
 
 Other public fighters are unlockable using in-game currency; developer and owner-only entries are restricted. The repository contains 68 fighter modules in total, not necessarily 68 publicly playable characters.
 
 [Browse all fighter modules](src/ReplicatedStorage/Characters/Killers) · [Roster and combat details](SHOWDOWN.md)
+
+<img src="docs/branding/readme-divider.png" alt="" width="100%">
 
 ## Development setup
 
@@ -118,11 +132,26 @@ python3 tools/verify-rigs.py /tmp/showdown-rigs.rbxl
 
 Studio server command-bar smoke tests are in [tools](tools/). Test every mode, fighter purchase, bot round, ability, reconnect, and round transition before publishing.
 
+<img src="docs/branding/readme-divider.png" alt="" width="100%">
+
 ## Artwork
 
 The cinematic icon and thumbnail use a dark cosmic-arena motif, metallic typography and ember, violet and electric-blue accents. The artwork is a generated promotional illustration, not an in-game screenshot. Scalable SVG brand marks are also available.
 
-[Branding files](docs/branding/) · [Artwork notes](docs/branding/README.md)
+<table>
+<tr>
+<td align="center" width="28%"><a href="docs/branding/game-icon.jpg"><img src="docs/branding/readme-icon.webp" alt="Cinematic game icon" width="180"></a><br><b>Cinematic icon</b><br><sub>512 × 512 · JPEG</sub></td>
+<td align="center"><a href="docs/branding/game-thumbnail.jpg"><img src="docs/branding/readme-hero.webp" alt="Cinematic game thumbnail" width="100%"></a><br><b>Cinematic thumbnail</b><br><sub>1280 × 720 · JPEG</sub></td>
+</tr>
+<tr>
+<td align="center" width="28%"><a href="docs/branding/icon.svg"><img src="docs/branding/readme-vector-icon.webp" alt="Vector TUS emblem" width="180"></a><br><b>Vector emblem</b><br><sub>512 × 512 · SVG</sub></td>
+<td align="center"><a href="docs/branding/thumbnail.svg"><img src="docs/branding/readme-vector-banner.webp" alt="Vector widescreen banner" width="100%"></a><br><b>Vector banner</b><br><sub>1280 × 720 · SVG</sub></td>
+</tr>
+</table>
+
+Click any tile for the full-size file. [All branding files](docs/branding/) · [Artwork notes](docs/branding/README.md)
+
+<img src="docs/branding/readme-divider.png" alt="" width="100%">
 
 ## Credits
 
@@ -132,9 +161,13 @@ Developed by **Milkdromeda Studios**. Built on the **Dysymmetrical** engine by *
 
 The game includes references to third-party fictional characters and public figures. Their respective names and properties belong to their owners. No affiliation or endorsement is implied; this notice is not a grant of third-party rights.
 
----
-
 <div align="center">
+
+<img src="docs/branding/readme-divider.png" alt="" width="100%">
+
+<br>
+
+<img src="docs/branding/readme-icon.webp" alt="" width="64">
 
 **THE ULTIMATE SHOWDOWN**  
 *Enter the arena. Survive the chaos.*
