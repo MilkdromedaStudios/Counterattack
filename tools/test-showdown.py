@@ -3,7 +3,11 @@ import json,re,xml.etree.ElementTree as ET
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 project=json.loads((root/'showdown-scripts.project.json').read_text())
-fighters={name: config for name,config in project['tree']['ReplicatedStorage']['Characters']['Killers'].items() if isinstance(config,dict) and '$path' in config and "Factory.New(" in (root/config['$path']).read_text()}
+# The overlay syncs the whole Killers folder, so every fighter module (and any added later) reaches Studio.
+assert project['tree']['ReplicatedStorage']['Characters']['Killers']['$path']=='src/ReplicatedStorage/Characters/Killers'
+assert project['tree']['ReplicatedStorage']['Assets']['Characters']['$path']=='src/ReplicatedStorage/Assets/Characters'
+killers=root/'src/ReplicatedStorage/Characters/Killers'
+fighters={p.stem: {'$path': str(p.relative_to(root))} for p in sorted(killers.glob('*.luau')) if "Factory.New(" in p.read_text()}
 assert len(fighters)==29
 assert (root/'src/ReplicatedStorage/Characters/Killers/Superman.luau').is_file()
 kinds={'melee','beam','burst','blast','area','dash','car','combo','snare','pull','blind','reveal','guard','parry','speed','stealth','heal','vault'}
