@@ -46,117 +46,18 @@
         "Emotes": {
           "$path": "src/ReplicatedStorage/Assets/Emotes",
           "$ignoreUnknownInstances": true
+        },
+        "Characters": {
+          "$path": "src/ReplicatedStorage/Assets/Characters",
+          "$ignoreUnknownInstances": true
         }
       },
       "Characters": {
         "$className": "Folder",
         "$ignoreUnknownInstances": true,
         "Killers": {
-          "$className": "Folder",
-          "$ignoreUnknownInstances": true,
-          "Godzilla": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Godzilla.luau"
-          },
-          "Batman": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Batman.luau"
-          },
-          "Shaq": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Shaq.luau"
-          },
-          "AaronCarter": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/AaronCarter.luau"
-          },
-          "AbrahamLincoln": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/AbrahamLincoln.luau"
-          },
-          "OptimusPrime": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/OptimusPrime.luau"
-          },
-          "JackieChan": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/JackieChan.luau"
-          },
-          "IndianaJones": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/IndianaJones.luau"
-          },
-          "ChuckNorris": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/ChuckNorris.luau"
-          },
-          "GandalfGrey": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/GandalfGrey.luau"
-          },
-          "GandalfWhite": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/GandalfWhite.luau"
-          },
-          "MrRogers": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/MrRogers.luau"
-          },
-          "Robocop": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Robocop.luau"
-          },
-          "Terminator": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Terminator.luau"
-          },
-          "CaptainKirk": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/CaptainKirk.luau"
-          },
-          "DarthVader": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/DarthVader.luau"
-          },
-          "LoPan": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/LoPan.luau"
-          },
-          "BillPreston": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/BillPreston.luau"
-          },
-          "TheodoreLogan": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/TheodoreLogan.luau"
-          },
-          "Spock": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Spock.luau"
-          },
-          "TheRock": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/TheRock.luau"
-          },
-          "DocOck": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/DocOck.luau"
-          },
-          "HulkHogan": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/HulkHogan.luau"
-          },
-          "BlackKnight": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/BlackKnight.luau"
-          },
-          "BenitoMussolini": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/BenitoMussolini.luau"
-          },
-          "BlueMeanie": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/BlueMeanie.luau"
-          },
-          "CowboyCurtis": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/CowboyCurtis.luau"
-          },
-          "Jambi": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Jambi.luau"
-          },
-          "CareBears": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/CareBears.luau"
-          },
-          "NullexVoyd": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/NullexVoyd.luau",
-            "$ignoreUnknownInstances": true
-          },
-          "BaconHair": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/BaconHair.luau",
-            "$ignoreUnknownInstances": true
-          },
-          "Steve": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Steve.luau",
-            "$ignoreUnknownInstances": true
-          },
-          "Superman": {
-            "$path": "src/ReplicatedStorage/Characters/Killers/Superman.luau",
-            "$ignoreUnknownInstances": true
-          }
+          "$path": "src/ReplicatedStorage/Characters/Killers",
+          "$ignoreUnknownInstances": true
         }
       },
       "Classes": {

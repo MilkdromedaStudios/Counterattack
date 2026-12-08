@@ -20,6 +20,11 @@ everything else in the place (scripts, maps, UI, other assets) is left exactly a
 Studio. The rest of `src/` is not synced. `pack.project.json` still maps the whole game.
 `src/*/Models` are no longer mapped.
 
+`showdown-scripts.project.json` is the game overlay the user actually plays from. It maps the
+whole `Characters/Killers` folder (every fighter module), `Assets/Characters` (the rigs),
+`Assets/Emotes` and the Showdown scripts, all with `$ignoreUnknownInstances`. It has duplicate
+`"$className"` keys, so edit it as text, not with a JSON round trip.
+
 Every rig must **load as-is**: a classic R6 body with Humanoid (RigType R6),
 HumanoidRootPart (also the PrimaryPart) and the six Motor6Ds: RootJoint in the
 HumanoidRootPart, Neck/shoulders/hips in the Torso (Animate waits for `Torso["Right Shoulder"]`). Nothing

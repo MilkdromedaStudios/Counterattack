@@ -4,8 +4,8 @@
 
 ## Studio sync
 
-1. Back up your existing place. Run `rojo serve default.project.json` to sync only models, then disconnect.
-2. Run `rojo serve showdown-scripts.project.json` to sync only new character modules, shared combat and portrait modules, GameMode, loading script and existing shop/inventory updates, preserving untracked Studio instances. Disconnect afterward.
+1. Back up your existing place.
+2. Run `rojo serve showdown-scripts.project.json` and connect from Studio. It syncs every fighter module in `src/ReplicatedStorage/Characters/Killers` (all 68, plus any added later), every rig in `src/ReplicatedStorage/Assets/Characters`, the emotes, the shared combat and portrait modules, GameMode, the loading script and the shop/inventory updates. Untracked Studio instances are preserved. Disconnect afterward. Plain `rojo serve` (`default.project.json`) syncs character models only and adds no fighters.
 3. Set the published experience title and thumbnail in Creator Dashboard; this repo cannot change those settings or baked images. Verify the old logo is hidden on the loading screen.
 4. Open the existing shop, equip free fighters directly from the shop or inventory. Start a two-client Studio test. Check all all input slots, each ability's cooldown and damage, spawn protection, parry, wall blocking, effects, death, respawn, weather and Classic Showdown mode. Compare time-to-defeat and adjust stats as needed.
 

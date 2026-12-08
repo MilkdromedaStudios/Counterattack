@@ -94,19 +94,15 @@ git clone https://github.com/MilkdromedaStudios/Counterattack.git
 cd Counterattack
 ```
 
-Back up the existing Studio place before connecting Rojo. Sync models first:
-
-```bash
-rojo serve default.project.json
-```
-
-Connect via the Studio Rojo plugin, then disconnect before using the selective script overlay:
+Back up the existing Studio place before connecting Rojo, then serve the Showdown project and connect with the Studio Rojo plugin:
 
 ```bash
 rojo serve showdown-scripts.project.json
 ```
 
-The default project maps character models only. The script overlay is separate and preserves unknown Studio instances where configured. Use the [Showdown guide](SHOWDOWN.md) for the current workflow and [setup notes](COUNTERATTACK_SETUP.md) for background.
+This one project brings in everything the game needs from the repo: all 68 fighter modules, their R6 models, emotes, and the Showdown scripts and UI. Anything else already in your place is left alone.
+
+`default.project.json` (plain `rojo serve`) syncs **character models only**. It updates the rigs but adds no fighters to the roster. Use the [Showdown guide](SHOWDOWN.md) for the current workflow and [setup notes](COUNTERATTACK_SETUP.md) for background.
 
 ### Project structure
 
