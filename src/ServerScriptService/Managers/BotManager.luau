@@ -8,7 +8,7 @@
     "fighters left". Every fighter is an enemy, so bots fight each other as much as they
     fight players.
 
-    THE BRAIN (one thread per bot, ~6 decisions a second)
+    THE BRAIN (one thread per bot, ~6 decisions a second, fewer in a big crowd)
     -----------------------------------------------------
       * Each bot gets a personality: aggression, when it runs, how far it likes to fight
         from, how accurate it is, and how fast it reacts.
@@ -214,6 +214,34 @@ local function Personality(rng: Random, moves)
     }
 end
 
+-- With fifty fighters and a handful of spawn points, several bots share each one.
+-- Spread them out around it: a spot with floor under it and nobody within 4 studs,
+-- searching further out each try, so they don't spawn inside each other and fling.
+local function Scatter(spot: CFrame, char: Model): CFrame
+    local rng = BotManager.Random
+    local others = {}
+    for _, fighter in GameMode.GetAliveFighters() do
+        local root = fighter ~= char and fighter:FindFirstChild("HumanoidRootPart")
+        if root then table.insert(others, root.Position) end
+    end
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {workspace.Players}
+    for attempt = 1, 12 do
+        local radius = rng:NextNumber(0, 3 + attempt * 1.5)
+        local angle = rng:NextNumber(0, math.pi * 2)
+        local candidate = spot * CFrame.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+        local clear = true
+        for _, position in others do
+            if Flat(position - candidate.Position).Magnitude < 4 then clear = false break end
+        end
+        if clear and workspace:Raycast(candidate.Position + Vector3.new(0, 3, 0), Vector3.new(0, -12, 0), params) then
+            return candidate
+        end
+    end
+    return spot * CFrame.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
+end
+
 local function SpawnBot(pick, index: number, mode)
     local entry = pick.entry
     local prefab = ReplicatedStorage.Assets.Characters.Killer:FindFirstChild(entry.ModuleName)
@@ -269,7 +297,7 @@ local function SpawnBot(pick, index: number, mode)
         return nil
     end
     local rng = BotManager.Random
-    char:PivotTo(spot * CFrame.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3)))
+    char:PivotTo(Scatter(spot, char))
     root.Anchored = true -- frozen with everyone else until the intro ends
 
     local listed = Instance.new("ObjectValue")
@@ -334,12 +362,24 @@ end
 -- THE BRAIN
 --------------------------------------------------------------------------------
 
+-- How many bots are on each fighter, counted once per frame rather than once per
+-- (bot, candidate) pair: with 50 bots that's the difference between 50 and 125,000 checks.
+local attackerCounts: {[Model]: number} = {}
+local attackerCountsAt = -1
 local function AttackersOn(target: Model, except): number
-    local n = 0
-    for _, other in BotManager.Bots do
-        if other ~= except and other.alive and other.target == target then n += 1 end
+    local now = os.clock()
+    if now - attackerCountsAt > 0.05 then
+        attackerCountsAt = now
+        table.clear(attackerCounts)
+        for _, other in BotManager.Bots do
+            if other.alive and other.target then
+                attackerCounts[other.target] = (attackerCounts[other.target] or 0) + 1
+            end
+        end
     end
-    return n
+    local n = attackerCounts[target] or 0
+    if except and except.alive and except.target == target then n -= 1 end
+    return math.max(n, 0)
 end
 
 local function PickTarget(bot, now: number): Model?
@@ -396,6 +436,18 @@ local function Face(bot, point: Vector3, errorDeg: number?)
     bot.root.CFrame = cf
 end
 
+-- Pathfinding is the costliest thing a bot does, so all bots share a budget of
+-- `Bots.PathfindsPerSecond` (a token bucket that refills continuously).
+local pathTokens, pathTokensAt = 0, 0
+local function TakePathSlot(now: number): boolean
+    local rate = Config().PathfindsPerSecond or 15
+    pathTokens = math.min(rate, pathTokens + (now - pathTokensAt) * rate)
+    pathTokensAt = now
+    if pathTokens < 1 then return false end
+    pathTokens -= 1
+    return true
+end
+
 local function WalkTo(bot, goal: Vector3, now: number)
     local pos = bot.root.Position
     if ClearLine(pos + Vector3.new(0, 1, 0), goal + Vector3.new(0, 1, 0)) or (goal - pos).Magnitude < 10 then
@@ -404,7 +456,7 @@ local function WalkTo(bot, goal: Vector3, now: number)
         return
     end
     -- Blocked: follow a path, refreshed now and then since the goal moves.
-    if not bot.path or now - bot.pathAt > 1.5 then
+    if (not bot.path or now - bot.pathAt > 1.5) and TakePathSlot(now) then
         bot.pathAt = now
         local path = PathfindingService:CreatePath({AgentRadius = 2, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 6})
         local ok = pcall(path.ComputeAsync, path, pos, goal)
@@ -645,7 +697,7 @@ function BotManager.CountFor(humans: number): number
     local config = Config()
     if not (config and config.Enabled) or humans <= 0 then return 0 end
     if humans >= config.OnlyBelowPlayers then return 0 end
-    return math.max(0, config.FillTo - humans)
+    return math.clamp(config.FillTo - humans, 0, config.MaxBots or 60)
 end
 
 --- Spawns bots for a round that `humans` players made it into. Returns how many spawned.
@@ -686,6 +738,15 @@ function BotManager.FillRound(humans: number, mode): number
     return spawned
 end
 
+-- Slows every bot's decisions down a little in a big crowd (see `Bots.ThinkCrowd`).
+local function ThinkScale(): number
+    local alive = 0
+    for _, bot in BotManager.Bots do
+        if bot.alive then alive += 1 end
+    end
+    return math.max(1, math.sqrt(alive / (Config().ThinkCrowd or 20)))
+end
+
 --- Lets the bots loose. Called when the round intro ends.
 function BotManager.Release()
     if BotManager.Released then return end
@@ -697,12 +758,12 @@ function BotManager.Release()
         pcall(bot.root.SetNetworkOwner, bot.root, nil) -- server physics: no jitter near players
         bot.joints = Joints(bot.char)
         bot.thread = task.spawn(function()
-            -- Stagger the first decisions so twenty bots don't all move on the same frame.
+            -- Stagger the first decisions so fifty bots don't all move on the same frame.
             task.wait(BotManager.Random:NextNumber(0, 0.6))
             while bot.alive and bot.char.Parent do
                 local ok, err = pcall(Think, bot, os.clock())
                 if not ok then warn("[BotManager] "..bot.display..": "..tostring(err)) end
-                task.wait(BotManager.Random:NextNumber(0.13, 0.2))
+                task.wait(BotManager.Random:NextNumber(0.13, 0.2) * ThinkScale())
             end
         end)
     end

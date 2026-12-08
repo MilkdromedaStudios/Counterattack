@@ -62,7 +62,7 @@ The shop and inventory contain Fighters and Emotes only. Commander, his skin, an
 
 ## Bots
 
-A round that starts with fewer than 20 fighters is topped up with AI bots, so a lone player still drops into a 20-fighter brawl. One player is now enough to start a round. Bots are random Showdown fighters from the roster with a rig, labelled `[BOT]` over their heads. They use the same moves, poses and visuals as players.
+A round that starts with fewer than 50 fighters is topped up with AI bots, so a lone player still drops into a 50-fighter brawl (49 bots). One player is now enough to start a round. Bots are random Showdown fighters from the roster with a rig, labelled `[BOT]` over their heads. They use the same moves, poses and visuals as players.
 
 How they behave:
 - Everyone is an enemy, so bots fight each other as much as they fight you.
@@ -79,11 +79,18 @@ Rounds and rewards:
 - A bot knocked out by a player pays a small reward (`Bots.KillReward`) and counts towards that player's killstreak.
 - Bots never touch save data.
 
+Keeping 50 fighters cheap on the server:
+- Bots are capped at `Bots.MaxBots` (60), whatever `FillTo` says.
+- All bots share a pathfinding budget of `Bots.PathfindsPerSecond` (15). Bots that miss a slot keep their old path or walk straight.
+- Bots decide a little less often in a crowd: about 4 decisions a second at 50 bots, against 6 at 20 (`Bots.ThinkCrowd`).
+- Target picking counts "bots already on this fighter" once per frame instead of once per bot per candidate.
+- Bots sharing a spawn point are spread out to clear spots with floor under them, so they don't spawn inside each other.
+
 Tuning is in `GameMode.Config.Bots`. It covers fill size, health, damage, speed and cooldown scales, skill, and how much bots avoid piling onto one target or onto players. Set `Bots.Enabled = false` to turn bots off.
 
 The code is in `ServerScriptService.Managers.BotManager`. It hooks into RoundManager at round start, at the intro thaw, in the win check and at round end. Bot moves run through `ShowdownCharacter.Perform`, the same code player abilities use.
 
-Status effects (slow, blind, guard, speed) only exist for players, so they don't affect bots, and bots skip guard and speed moves. Not tested in Studio yet. Check a solo round with 19 bots, a few multi-player rounds, bot pathing on each map, and server performance.
+Status effects (slow, blind, guard, speed) only exist for players, so they don't affect bots, and bots skip guard and speed moves. Not tested in Studio yet. Check a solo round with 49 bots, a few multi-player rounds, bot pathing on each map, and server performance (the Developer Console's server heartbeat should stay near 60/s). If the server struggles, lower `Bots.FillTo`.
 
 ## Emotes
 
@@ -113,7 +120,7 @@ Flight is a short mobility burst: up to 6 seconds, 42 studs/sec, 140 studs from 
 The arena uses a 3× positive combat damage multiplier (`GameMode.Config.CombatDamageScale`). Player hits, bot hits and Burning, Electrified and Irradiated damage ticks use the shared scale once. Existing defenses, health, cooldowns, healing and bot damage modifiers are retained. The shop and inventory mark character descriptions as base damage values. Environmental hazards, scripted instant kills, structures and bespoke damage paths that bypass these shared functions are not retuned by this change. Execution animation thresholds retain their prior behavior. Playtest all modes (especially Glass Cannon and Frenzy) before further tuning.
 
 ## Team Showdown (Red vs Blue)
-The sixth random mode is a 180-second team elimination match. Successful human spawns are shuffled and split as evenly as possible; bots fill the smaller side until the target count is reached (10v10 when 20 fighters spawn). Same-team shared hitboxes, direct player damage, radius targeting, shared zones and bot moves are blocked. Teams have red/blue outlines, a timer HUD with live counts, and a local team label. Defeated players spectate; members of the winning team receive win rewards even if defeated earlier, while losing participants receive participation rewards. If both teams survive the timer, more surviving fighters wins; equal counts compare the sum of remaining health fractions, then draw if tied. Team data is per-round only; other modes retain free-for-all targeting. Raw damage or effects in legacy bespoke scripts that bypass shared helpers need individual playtesting. Environmental hazards remain neutral. This mode uses custom round attributes rather than Roblox Teams service to preserve the original role system. Run `tools/test-showdown-modes.luau` and test allied hits, bots, timer ties, disconnects, rewards and transition to FFA in Studio.
+The sixth random mode is a 180-second team elimination match. Successful human spawns are shuffled and split as evenly as possible; bots fill the smaller side until the target count is reached (25v25 when 50 fighters spawn). Same-team shared hitboxes, direct player damage, radius targeting, shared zones and bot moves are blocked. Teams have red/blue outlines, a timer HUD with live counts, and a local team label. Defeated players spectate; members of the winning team receive win rewards even if defeated earlier, while losing participants receive participation rewards. If both teams survive the timer, more surviving fighters wins; equal counts compare the sum of remaining health fractions, then draw if tied. Team data is per-round only; other modes retain free-for-all targeting. Raw damage or effects in legacy bespoke scripts that bypass shared helpers need individual playtesting. Environmental hazards remain neutral. This mode uses custom round attributes rather than Roblox Teams service to preserve the original role system. Run `tools/test-showdown-modes.luau` and test allied hits, bots, timer ties, disconnects, rewards and transition to FFA in Studio.
 
 ## Anti-cheat
 

@@ -32,14 +32,14 @@ No survivor class. Fight everyone in free-for-all modes or cooperate with your s
 <tr>
 <td align="center" width="200"><h3>68</h3><b>FIGHTER MODULES</b><br><sub>Abilities and styles galore</sub></td>
 <td align="center" width="200"><h3>6</h3><b>ROTATING MODES</b><br><sub>A new challenge each round</sub></td>
-<td align="center" width="200"><h3>20</h3><b>FIGHTER ROUNDS</b><br><sub>AI fills quiet servers</sub></td>
+<td align="center" width="200"><h3>50</h3><b>FIGHTER ROUNDS</b><br><sub>AI fills quiet servers</sub></td>
 <td align="center" width="200"><h3>3×</h3><b>COMBAT DAMAGE</b><br><sub>Fast, high-impact fights</sub></td>
 </tr>
 </table>
 
 - **Last fighter standing.** Enter the arena together, battle through elimination rounds, and return to the lobby for the next showdown.
 - **Distinct combat kits.** Mix close-range attacks, beams, dashes, defensive moves, utility and special abilities.
-- **AI opponents.** Bots roam, choose targets, fight each other, and fill empty slots toward a 20-fighter round.
+- **AI opponents.** Bots roam, choose targets, fight each other, and fill empty slots toward a 50-fighter round.
 - **Unlockable fighters and cosmetics.** Earn in-game currency, buy characters and emotes, and equip them in the shop or inventory.
 - **Arena events.** Dynamic weather, killstreak bonuses, dramatic effects and round announcements.
 - **Balanced mobility.** Flight and other movement abilities have restrictions so escaping is a tactical choice.
