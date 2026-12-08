@@ -6,24 +6,25 @@ models from the Creator Store are added with the scripts in `tools/` and synced 
 `ROBLOX_API_KEY` (Open Cloud) is in the environment. **Never print it, echo it, log it, put
 it on a command line, or write it to a file.** The tools pass it to curl on stdin.
 
-## What Rojo syncs: character models only
+## What Rojo syncs
 
-`default.project.json` maps exactly one folder. `rojo serve` and `rojo build` touch nothing else.
+Plain `rojo serve` / `rojo build` use `default.project.json`, which is a one-line pointer to
+`showdown-scripts.project.json`: the game overlay the user plays from (the user asked for
+plain `rojo serve` to sync everything). It maps the whole `Characters/Killers` folder (every
+fighter module), `Assets/Characters` (the rigs), `Assets/Emotes`, `Security/AntiFly` and the
+Showdown scripts, all with `$ignoreUnknownInstances`, so anything else in the place is left as
+it is in Studio. It has duplicate `"$className"` keys, so edit it as text, not with a JSON
+round trip.
+
+`models.project.json` is the old models-only project (`rojo serve models.project.json`):
 
 | Instance path | Folder on disk |
 |---|---|
 | `ReplicatedStorage.Assets.Characters.Killer.<Name>` | `src/ReplicatedStorage/Assets/Characters/Killer/<Name>.rbxm` (or `.rbxmx`) |
 | `ReplicatedStorage.Assets.Characters.Survivor.<Name>` | `src/ReplicatedStorage/Assets/Characters/Survivor/<Name>.rbxm` (or `.rbxmx`) |
 
-`ReplicatedStorage`, `Assets` and `Characters` all have `$ignoreUnknownInstances: true`, so
-everything else in the place (scripts, maps, UI, other assets) is left exactly as it is in
-Studio. The rest of `src/` is not synced. `pack.project.json` still maps the whole game.
-`src/*/Models` are no longer mapped.
-
-`showdown-scripts.project.json` is the game overlay the user actually plays from. It maps the
-whole `Characters/Killers` folder (every fighter module), `Assets/Characters` (the rigs),
-`Assets/Emotes` and the Showdown scripts, all with `$ignoreUnknownInstances`. It has duplicate
-`"$className"` keys, so edit it as text, not with a JSON round trip.
+Parts of `src/` not in the overlay are not synced. `pack.project.json` still maps the whole
+game. `src/*/Models` are no longer mapped.
 
 Every rig must **load as-is**: a classic R6 body with Humanoid (RigType R6),
 HumanoidRootPart (also the PrimaryPart) and the six Motor6Ds: RootJoint in the
@@ -66,10 +67,11 @@ Do not keep the model until the user approves the audit.
 - **Never edit `.rbxm` files by hand.** The only sanctioned rewrite is
   `tools/bake-rigs.py`. It has Rojo convert the file to XML, edits the instance tree, and
   has Rojo write a fresh .rbxm.
-- **Never sync anything but character models, and never touch files outside
-  `src/ReplicatedStorage/Assets/Characters` unless the user asks.** That includes
-  `default.project.json` mappings and existing scripts.
-- Show a diff before changing `default.project.json`.
+- **Never add mappings to the Rojo projects, and never touch files outside
+  `src/ReplicatedStorage/Assets/Characters` unless the user asks.** That includes existing
+  scripts.
+- Show a diff before changing `default.project.json`, `showdown-scripts.project.json` or
+  `models.project.json`.
 
 ## Toolchain
 

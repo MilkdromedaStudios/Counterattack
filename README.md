@@ -94,15 +94,15 @@ git clone https://github.com/MilkdromedaStudios/Counterattack.git
 cd Counterattack
 ```
 
-Back up the existing Studio place before connecting Rojo, then serve the Showdown project and connect with the Studio Rojo plugin:
+Back up the existing Studio place before connecting Rojo, then serve and connect with the Studio Rojo plugin:
 
 ```bash
-rojo serve showdown-scripts.project.json
+rojo serve
 ```
 
 This one project brings in everything the game needs from the repo: all 68 fighter modules, their R6 models, emotes, and the Showdown scripts and UI. Anything else already in your place is left alone.
 
-`default.project.json` (plain `rojo serve`) syncs **character models only**. It updates the rigs but adds no fighters to the roster. Use the [Showdown guide](SHOWDOWN.md) for the current workflow and [setup notes](COUNTERATTACK_SETUP.md) for background.
+Plain `rojo serve` uses `default.project.json`, which points at `showdown-scripts.project.json`. To sync only the character models, run `rojo serve models.project.json`. Use the [Showdown guide](SHOWDOWN.md) for the current workflow and [setup notes](COUNTERATTACK_SETUP.md) for background.
 
 ### Project structure
 
@@ -122,7 +122,7 @@ Run the available source checks and rig tools locally:
 
 ```bash
 python3 tools/test-showdown.py
-rojo build default.project.json -o /tmp/showdown-rigs.rbxl
+rojo build -o /tmp/showdown-rigs.rbxl
 python3 tools/verify-rigs.py /tmp/showdown-rigs.rbxl
 ```
 

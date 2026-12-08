@@ -3,7 +3,7 @@
 
     python3 -I tools/bake-rigs.py [--check] [NAME ...]
 
-Rojo only syncs ReplicatedStorage.Assets.Characters (see default.project.json), so
+Rojo syncs the rigs as-is from ReplicatedStorage.Assets.Characters, so
 the runtime fixer src/ServerScriptService/CharacterRigFixes.server.luau is no longer
 part of what gets synced. This tool applies the exact same repairs offline instead:
 

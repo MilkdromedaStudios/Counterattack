@@ -3,6 +3,8 @@ import json,re,xml.etree.ElementTree as ET
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 project=json.loads((root/'showdown-scripts.project.json').read_text())
+# Plain `rojo serve` (default.project.json) serves the Showdown overlay.
+assert json.loads((root/'default.project.json').read_text())['tree']=={'$path':'showdown-scripts.project.json'}
 # The overlay syncs the whole Killers folder, so every fighter module (and any added later) reaches Studio.
 assert project['tree']['ReplicatedStorage']['Characters']['Killers']['$path']=='src/ReplicatedStorage/Characters/Killers'
 assert project['tree']['ReplicatedStorage']['Assets']['Characters']['$path']=='src/ReplicatedStorage/Assets/Characters'
