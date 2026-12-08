@@ -114,3 +114,14 @@ The arena uses a 3× positive combat damage multiplier (`GameMode.Config.CombatD
 
 ## Team Showdown (Red vs Blue)
 The sixth random mode is a 180-second team elimination match. Successful human spawns are shuffled and split as evenly as possible; bots fill the smaller side until the target count is reached (10v10 when 20 fighters spawn). Same-team shared hitboxes, direct player damage, radius targeting, shared zones and bot moves are blocked. Teams have red/blue outlines, a timer HUD with live counts, and a local team label. Defeated players spectate; members of the winning team receive win rewards even if defeated earlier, while losing participants receive participation rewards. If both teams survive the timer, more surviving fighters wins; equal counts compare the sum of remaining health fractions, then draw if tied. Team data is per-round only; other modes retain free-for-all targeting. Raw damage or effects in legacy bespoke scripts that bypass shared helpers need individual playtesting. Environmental hazards remain neutral. This mode uses custom round attributes rather than Roblox Teams service to preserve the original role system. Run `tools/test-showdown-modes.luau` and test allied hits, bots, timer ties, disconnects, rewards and transition to FFA in Studio.
+
+## Anti-cheat
+
+`ServerScriptService.Security.AntiFly` kicks a player who stays off the ground for 10 seconds. It's started for every character by PlayerManager, and the overlay now syncs it.
+
+What it no longer mistakes for flying:
+- **Tall rigs standing on the floor.** The ground check used to reach half the model's height plus 1.25 studs below the root. That stopped short of Enderman's feet, because his root is 7.5 studs up on long legs, so he was kicked for "flying" while standing still. It now reaches from the root to the bottom of the character's own model, plus 1.5 studs, which fits every rig.
+- **Flight abilities.** Tails' flight (up to 20 seconds), Superman's flight and landing, Yoshi's hover and Knuckles' glide are allowed while their ability attribute is set. Any ability can set the `AntiFlyExempt` attribute on the character for the same effect.
+- **Falling, gliding down, being flung, sitting, anchored intros, and dead characters.**
+
+AntiTP and AntiNoclip exist in the same folder but nothing starts them. Not tested in Studio yet. Check Enderman standing still for 15 seconds, a full Tails flight, and a Superman flight.
