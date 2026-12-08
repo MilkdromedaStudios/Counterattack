@@ -1,0 +1,17 @@
+{
+  "name": "The Ultimate Showdown (character models only)",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "Assets": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Characters": {
+          "$path": "src/ReplicatedStorage/Assets/Characters",
+          "$ignoreUnknownInstances": true
+        }
+      }
+    }
+  }
+}

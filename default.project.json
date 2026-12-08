@@ -1,17 +1,6 @@
 {
   "name": "The Ultimate Showdown",
   "tree": {
-    "$className": "DataModel",
-    "ReplicatedStorage": {
-      "$ignoreUnknownInstances": true,
-      "Assets": {
-        "$className": "Folder",
-        "$ignoreUnknownInstances": true,
-        "Characters": {
-          "$path": "src/ReplicatedStorage/Assets/Characters",
-          "$ignoreUnknownInstances": true
-        }
-      }
-    }
+    "$path": "showdown-scripts.project.json"
   }
 }
