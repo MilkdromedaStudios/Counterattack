@@ -165,10 +165,19 @@ GameMode.Config = {
     ]=]
     Bots = {
         Enabled = true,
-        --- Fighters per round, players included. 20 = 19 bots with one player.
-        FillTo = 20,
+        --- Fighters per round, players included. 50 = 49 bots with one player.
+        FillTo = 50,
         --- No bots at all once this many players are in the round.
-        OnlyBelowPlayers = 20,
+        OnlyBelowPlayers = 50,
+        --- Hard cap on bots in one round, whatever `FillTo` says. Each bot is a full
+        --- server-simulated character, so this is what protects server performance.
+        MaxBots = 60,
+        --- Pathfinding requests all bots together may make per second. Past this, a
+        --- bot keeps following its old path (or walks straight) until the next slot.
+        PathfindsPerSecond = 15,
+        --- Bots think less often in big crowds: decision time grows with the square
+        --- root of (bots / this). At 50 bots that's about 1.6x slower, ~4 decisions a second.
+        ThinkCrowd = 20,
         --- Shown after a bot's fighter name above its head, so nobody mistakes it for a person.
         NameTag = "[BOT]",
         --- Multipliers on the fighter's own stats. Bots are a touch weaker than players.

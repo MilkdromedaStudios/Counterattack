@@ -148,6 +148,13 @@
         "$path": "src/ServerScriptService/RemoteHandler",
         "$ignoreUnknownInstances": true
       },
+      "Security": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "AntiFly": {
+          "$path": "src/ServerScriptService/Security/AntiFly.luau"
+        }
+      },
       "System": {
         "$className": "Folder",
         "$ignoreUnknownInstances": true,
