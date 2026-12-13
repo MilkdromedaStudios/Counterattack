@@ -1,6 +1,6 @@
 # The Ultimate Showdown roster update
 
-29 additional fighters plus the existing Superman. New characters use the fighter economy described below, the existing inventory equip flow, and server-side Ability/CombatUtils hooks. Existing roster and mechanics are retained. Models are original stylized R6 geometry with welded props, not downloaded assets. They reuse engine R6 locomotion; attack-specific procedural Motor6D poses animate the actual models. Bespoke uploaded animation assets are not included. All stats are initial balance values, not playtest-validated.
+29 additional fighters plus the existing Superman. New characters use the fighter economy described below, the existing inventory equip flow, and server-side Ability/CombatUtils hooks. Existing roster and mechanics are retained. Models are Creator Store models, audited and baked to R6 (see Fighter models below), except Benito Mussolini, which still uses the original stylized R6 geometry because the store has no model of him. They reuse engine R6 locomotion; attack-specific procedural Motor6D poses animate the actual models. Bespoke uploaded animation assets are not included. All stats are initial balance values, not playtest-validated.
 
 ## Studio sync
 
@@ -62,7 +62,7 @@ The shop and inventory contain Fighters and Emotes only. Commander, his skin, an
 
 ## Bots
 
-A round that starts with fewer than 50 fighters is topped up with AI bots, so a lone player still drops into a 50-fighter brawl (49 bots). One player is now enough to start a round. Bots are random Showdown fighters from the roster with a rig, labelled `[BOT]` over their heads. They use the same moves, poses and visuals as players.
+A round that starts with fewer than 80 fighters is topped up with AI bots, so a lone player still drops into an 80-fighter brawl (79 bots). One player is now enough to start a round. Bots are random Showdown fighters from the roster with a rig, labelled `[BOT]` over their heads. They use the same moves, poses and visuals as players.
 
 How they behave:
 - Everyone is an enemy, so bots fight each other as much as they fight you.
@@ -73,16 +73,18 @@ How they behave:
 - Hurt bots run, heal or go stealthy, and turn and fight if cornered.
 - With nobody in sight, bots roam between spawn points.
 - Bots pathfind around walls and jump when stuck.
+- Bots caught outside the shrinking arena head back inside first, still swinging at whoever is in the way.
+- Bots use Counterattack too: often right after taking a hit, sometimes when their target is in their face (`Bots.CounterChance`, scaled by `Bots.Skill`).
 
 Rounds and rewards:
 - If every player is out, the round ends and nobody gets the win.
 - A bot knocked out by a player pays a small reward (`Bots.KillReward`) and counts towards that player's killstreak.
 - Bots never touch save data.
 
-Keeping 50 fighters cheap on the server:
-- Bots are capped at `Bots.MaxBots` (60), whatever `FillTo` says.
-- All bots share a pathfinding budget of `Bots.PathfindsPerSecond` (15). Bots that miss a slot keep their old path or walk straight.
-- Bots decide a little less often in a crowd: about 4 decisions a second at 50 bots, against 6 at 20 (`Bots.ThinkCrowd`).
+Keeping 80 fighters cheap on the server:
+- Bots are capped at `Bots.MaxBots` (90), whatever `FillTo` says.
+- All bots share a pathfinding budget of `Bots.PathfindsPerSecond` (20). Bots that miss a slot keep their old path or walk straight.
+- Bots decide a little less often in a crowd: about 3.5 decisions a second at 80 bots, against 6 at 25 (`Bots.ThinkCrowd`).
 - Target picking counts "bots already on this fighter" once per frame instead of once per bot per candidate.
 - Bots sharing a spawn point are spread out to clear spots with floor under them, so they don't spawn inside each other.
 
@@ -90,7 +92,7 @@ Tuning is in `GameMode.Config.Bots`. It covers fill size, health, damage, speed 
 
 The code is in `ServerScriptService.Managers.BotManager`. It hooks into RoundManager at round start, at the intro thaw, in the win check and at round end. Bot moves run through `ShowdownCharacter.Perform`, the same code player abilities use.
 
-Status effects (slow, blind, guard, speed) only exist for players, so they don't affect bots, and bots skip guard and speed moves. Not tested in Studio yet. Check a solo round with 49 bots, a few multi-player rounds, bot pathing on each map, and server performance (the Developer Console's server heartbeat should stay near 60/s). If the server struggles, lower `Bots.FillTo`.
+Status effects (slow, blind, guard, speed) only exist for players, so they don't affect bots, and bots skip guard and speed moves. Not tested in Studio yet. Check a solo round with 79 bots, a few multi-player rounds, bot pathing on each map, and server performance (the Developer Console's server heartbeat should stay near 60/s). If the server struggles, lower `Bots.FillTo`.
 
 ## Emotes
 
@@ -117,10 +119,76 @@ Not tested in Studio yet. Check each emote's look and sound, that effects stop w
 Flight is a short mobility burst: up to 6 seconds, 42 studs/sec, 140 studs from takeoff, 12 studs above terrain and 8 studs above launch altitude. Full fuel and actual ground contact required; minimum 8-second relaunch delay after landing. All attacks and Super Speed are blocked until landing. Stun, Grounded, missing floor, fuel exhaustion, death or a second press terminate flight. Test the toggle, landing, wall/roof collision, effects and client camera in Studio. The limits are server-driven gameplay rules, not a guarantee against client physics exploits.
 
 ## Faster combat
-The arena uses a 3× positive combat damage multiplier (`GameMode.Config.CombatDamageScale`). Player hits, bot hits and Burning, Electrified and Irradiated damage ticks use the shared scale once. Existing defenses, health, cooldowns, healing and bot damage modifiers are retained. The shop and inventory mark character descriptions as base damage values. Environmental hazards, scripted instant kills, structures and bespoke damage paths that bypass these shared functions are not retuned by this change. Execution animation thresholds retain their prior behavior. Playtest all modes (especially Glass Cannon and Frenzy) before further tuning.
+The arena uses a 3.75× positive combat damage multiplier (`GameMode.Config.CombatDamageScale`, up from 3×). Player hits, bot hits and Burning, Electrified and Irradiated damage ticks use the shared scale once. Every ability cooldown is also multiplied by `GameMode.Config.CooldownScale` (0.7, so 30% shorter), on top of the round mode's own scale; Ability Frenzy is now 0.42×. Bots' extra cooldown penalty dropped from 1.35× to 1.1×. The round intro is 2 seconds (was 3), spawn protection 3 seconds (was 5), and the open-arena respawn wait 1 second (was 3). Existing defenses, health, healing and bot damage modifiers are retained. `tools/test-combat-damage.luau` checks the new numbers. The shop and inventory mark character descriptions as base damage values. Environmental hazards, scripted instant kills, structures and bespoke damage paths that bypass these shared functions are not retuned by this change. Execution animation thresholds retain their prior behavior. Playtest all modes (especially Glass Cannon and Frenzy) before further tuning.
 
 ## Team Showdown (Red vs Blue)
 The sixth random mode is a 180-second team elimination match. Successful human spawns are shuffled and split as evenly as possible; bots fill the smaller side until the target count is reached (25v25 when 50 fighters spawn). Same-team shared hitboxes, direct player damage, radius targeting, shared zones and bot moves are blocked. Teams have red/blue outlines, a timer HUD with live counts, and a local team label. Defeated players spectate; members of the winning team receive win rewards even if defeated earlier, while losing participants receive participation rewards. If both teams survive the timer, more surviving fighters wins; equal counts compare the sum of remaining health fractions, then draw if tied. Team data is per-round only; other modes retain free-for-all targeting. Raw damage or effects in legacy bespoke scripts that bypass shared helpers need individual playtesting. Environmental hazards remain neutral. This mode uses custom round attributes rather than Roblox Teams service to preserve the original role system. Run `tools/test-showdown-modes.luau` and test allied hits, bots, timer ties, disconnects, rewards and transition to FFA in Studio.
+
+## Counterattack (every fighter)
+
+Every character has the same extra move: **Counterattack**. Press **C** (gamepad **X**, or tap the round COUNTER button on the right of the screen). For 0.55 seconds every hit aimed at you is deflected back: the attacker takes the damage (and a knockback) instead of you, and you get the kill credit if it finishes them. It has a 3-second cooldown, drawn on the button.
+
+- It works for all 68 fighters and the bots, whatever their kit, because it sits in the shared damage code: `CommonFunctions.DamagePlayer` (every player hit) and BotManager's `BotHit` (every bot hit) ask `Modules.Counterattack.TryReflect` before any damage lands.
+- The reflected damage goes straight to the attacker, not back through the damage code, so two fighters countering each other can't bounce a hit forever.
+- Spawn protection and ForceFields still block reflected damage; the hit is deflected either way.
+- Damage that doesn't come from an attacker (the storm, status-effect ticks) can't be countered.
+
+Code: `ReplicatedStorage.Modules.Counterattack` (settings at the top: `Cooldown`, `Window`, `ReflectScale`, keys), `ServerScriptService.RemoteHandler.Counterattack` (the remote) and `StarterPlayerScripts.UI.CounterattackButton` (key binding and button). Not tested in Studio yet. Check countering a melee hit, a beam, a bot's hit, two players countering each other, and the button on mobile.
+
+## Shrinking arena
+
+Every round, 20 seconds after FIGHT!, a purple storm wall starts closing in on the middle of the map. It shrinks over 2 minutes to a 22-stud ring and then stays there. Anyone outside it, players and bots, loses 5% of their max health every second, rising to 15% by the time it has fully closed. The ring starts just outside every spawn point and fighter, so nobody starts in the storm. The arena feed announces it.
+
+Tuning is in `GameMode.Config.Storm` (`Delay`, `ShrinkTime`, `FinalRadius`, `StartPadding`, `DamagePercent`, `LateMultiplier`, `Color`; `Enabled = false` turns it off). The code is `ServerScriptService.Managers.ArenaStorm`; RoundManager starts it when the intro ends and stops it when the round is torn down. The ring is also on `workspace` as the `StormCenter` and `StormRadius` attributes. Not tested in Studio yet. Check that the ring is centred on each map, and the damage near the edge.
+
+## Verity
+
+Verity's kit is now Verdict (M1), Confession (Q), Mirrorstep (E), **Knowledge** (R), **Monster Mode** (F) and the Witness passive.
+- **Knowledge** (24 s cooldown): every fighter in the arena is revealed to Verity for 7 seconds, and the closest 3 it can see within 70 studs are Marked for 8 seconds, ready for Mirrorstep and Verdict.
+- **Monster Mode** (50 s cooldown, 9 s): Verity grows to 1.35× size, heals 15% of its health, and gets Speed II, Resistance II, 30% more damage, and slashes that stack Fragile. Its aura is shown to everyone while it lasts. It replaces The Reckoning, which did the Speed and Fragile part of this.
+
+## Fighter models
+
+The 29 Showdown fighters used to be rigs built from code. They now use Creator Store models, and NullexVoyd and Hollowmark have models for the first time. Every download was audited with `tools/inspect-rbxm.py`. All installed rigs are script-free, and `tools/bake-rigs.py` turned each into a classic R6 rig that loads as-is.
+
+| Fighter | Asset | Model (creator) | Notes |
+|---|---|---|---|
+| AaronCarter | 94748769 | Aaron Carter (castlevania25000) | ragdoll scripts stripped |
+| AbrahamLincoln | 102042011871199 | Ohma_AbrahamLincoln_Verified (Necrograce) | |
+| Batman | 11202833925 | Batman Model (RealEarthy) | |
+| BillPreston | 91985386 | Bill & Ted (castlevania25000) | Bill's half of the two-rig model; ragdoll scripts stripped |
+| BlackKnight | 11817213737 | The Black Knight (tmnddy) | R15 converted to R6 |
+| BlueMeanie | 123128903473363 | Meanie Rig (CookieGawd24) | no usable Blue Meanie rig on the store |
+| CaptainKirk | 56682934 | 2265 Starfleet Command Tunic Officer (NitroBlaster96) | |
+| CareBears | 139924978561832 | Care Bear (codytherooster) | single mesh on an invisible R6 skeleton |
+| ChuckNorris | 12284434 | Chuck Norris (Mirza16498) | |
+| CowboyCurtis | 12698991789 | Cowboy Skin (spn_chivved) | generic cowboy |
+| DarthVader | 9688842069 | Vader R6 Rig (CUFFLR) | |
+| DocOck | 8368997144 | Doctor Octopus (Comic) NPC (ItzzKevinRBLX) | |
+| GandalfGrey | 928612520 | Gandalf (Paceyx) | |
+| GandalfWhite | 928612520 | Gandalf (Paceyx) | same model as Grey: no clean White rig |
+| Godzilla | 3478766008 | Godzilla animation R6 (moji146omggogo) | |
+| Hollowmark | 135481612556256 | shadow-wraith-the-silent-blade (vSwordd) | single mesh on an invisible R6 skeleton |
+| HulkHogan | 28222777 | Hulk Hogan (evan515) | 2008-era file: embedded face replaced with the stock face |
+| IndianaJones | 27247660 | Indiana Jones (hamburgerwaow) | nested rig unwrapped |
+| JackieChan | 142382691 | Jackie Chan Wheels on Meals model. (TheInkRoom) | |
+| Jambi | 8678975108 | jambi anims (robloxxysjob) | R15 converted to R6 |
+| LoPan | 91984966 | Lo Pan (castlevania25000) | ragdoll scripts stripped |
+| MrRogers | 90473929 | Mr Rogers (KireiZX6) | stray second Humanoid removed |
+| NullexVoyd | 126008610296311 | Purple Demonic Sentinel (LouBrawlerStars) | R15 converted to R6 |
+| OptimusPrime | 12040102595 | Optimus Prime RIG (JTDigerOfficial) | |
+| Robocop | 5018048719 | ROBOCOP (madformerspro) | |
+| Shaq | 156059924 | Shaquille O' Neal (Unusual_Dean) | |
+| Spock | 56682992 | 2265 Starfleet ScienceTunic Officer (NitroBlaster96) | |
+| Terminator | 128219691000498 | Terminator Rig (JeremyhaB0) | |
+| TheodoreLogan | 91985386 | Bill & Ted (castlevania25000) | Ted's half of the two-rig model; ragdoll scripts stripped |
+| TheRock | 8585519087 | Bean Man (TheRock) (erseanjohn_STRUCID) | |
+
+BenitoMussolini keeps the original geometry: a Creator Store search finds no model of him.
+
+The castlevania25000 models shipped an old public ragdoll kit (5 scripts each). The audit found nothing malicious: no `require(id)`, HttpService, loadstring or obfuscation. They were still removed, because one copies itself into every player's character from `Players.ChildAdded` and another unparents the Humanoid on death.
+
+`tools/fetch-rigs.py --replace` searched for replacements for existing rigs. `bake-rigs.py` gained `NESTED_RIGS` (which rig to keep from a multi-rig download), `STRIP_SCRIPTS`, wrapping a Model that holds a single part, and a clean-up pass for 2008-era XML that Rojo can't read. Not tested in Studio yet. Check each fighter's look, scale and walk, especially the single-mesh ones (Care Bears, Hollowmark) and the R15 conversions.
 
 ## Anti-cheat
 

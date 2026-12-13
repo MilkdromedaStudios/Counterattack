@@ -16,6 +16,7 @@ local KillEscalation = require(ReplicatedStorage.Modules.KillEscalation)
 local TimeManager = require(ServerScriptService.Managers.TimeManager)
 local CommonFunctions = require(ServerScriptService.System.CommonFunctions)
 local BotManager = require(ServerScriptService.Managers.BotManager)
+local ArenaStorm = require(ServerScriptService.Managers.ArenaStorm)
 
 local RoundState: StringValue = ReplicatedStorage.RoundInfo.CurrentState
 local PlayersRemaining: Folder = ReplicatedStorage.RoundInfo.PlayersRemaining
@@ -884,6 +885,7 @@ function RoundManager.Utils.AbortStart(Players_: {Player})
         Value:Destroy()
     end
     BotManager.Clear()
+    ArenaStorm.Stop()
 
     MapManager.DestroyCurrentMap()
 
@@ -978,6 +980,7 @@ function RoundManager.Callables.PlayIntro()
             BotManager.Release()
             RoundManager.CurrentRound.IntroFinished = true
             RoundManager.Utils.Broadcast("FIGHT!")
+            ArenaStorm.Start(RoundManager.Utils.Broadcast)
         end)
         return
     end
@@ -1234,6 +1237,7 @@ function RoundManager.Callables.EndRound(winner: Player | "Draw" | "Bots" | "Red
         Value:Destroy()
     end
     BotManager.Clear()
+    ArenaStorm.Stop()
 
     MapManager.DestroyCurrentMap()
 
@@ -1674,7 +1678,7 @@ function RoundManager.Utils.SetupFighter(Player: Player, anchorForIntro: boolean
         Humanoid.MaxHealth=math.max(1,math.round(Humanoid.MaxHealth*mode.HealthScale))
         Humanoid.Health=Humanoid.MaxHealth
     end
-    Char:SetAttribute("ShowdownCooldownScale",mode.CooldownScale)
+    Char:SetAttribute("ShowdownCooldownScale",mode.CooldownScale*(GameMode.Config.CooldownScale or 1))
 
     RoundManager.PlayerConnections[Player.UserId] = {
         Player.CharacterRemoving:Connect(function()

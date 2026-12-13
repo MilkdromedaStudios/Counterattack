@@ -78,7 +78,9 @@ Do not keep the model until the user approves the audit.
 - `tools/inspect-rbxm.py <file>`: reads .rbxm/.rbxl without Studio. Runs the R6 rig check
   and lists every script, flagging suspicious ones. Use it for the audit.
 - `tools/fetch-rigs.py --quarantine <dir outside src>`: finds, downloads and audits a rig for
-  every character module that has none. Installs the first compatible one.
+  every character module that has none. Installs the first compatible one. `--replace` also
+  searches for modules that already have a rig and swaps the new .rbxm in (removing a
+  .rbxmx); `--query Name=text` adds a search, `--exclude-ids` skips assets.
 - `tools/bake-rigs.py [--check] [Name ...]`: builds the rig repairs into the .rbxm (unwrap a
   nested rig, convert an R15 body to R6, rebuild Humanoid/HumanoidRootPart/Motor6Ds keeping
   the pose, Commander's Grenade and Deagle). Rigs that already pass are not rewritten.
@@ -88,8 +90,13 @@ Do not keep the model until the user approves the audit.
   children that make up each R6 limb. T-posed arms are lowered about the
   shoulder, and shoulder/hip joints go where the body's real joints are. A model that is a
   single part (no rig) and has a `WRAPPED_BODIES` entry gets an invisible stock R6 skeleton
-  with the part welded on as the body (Verity's smiley ball, Fog's fog cloud). Motor6Ds in
-  the wrong place are moved into the HumanoidRootPart/Torso. Handles `.rbxm` and `.rbxmx`.
+  with the part welded on as the body (Verity's smiley ball, Fog's fog cloud, and a Model
+  holding just one mesh: Care Bears, Hollowmark). Motor6Ds in the wrong place are moved
+  into the HumanoidRootPart/Torso. `NESTED_RIGS` picks which rig to keep from a download
+  holding several (Bill & Ted); `STRIP_SCRIPTS` removes every script from listed rigs.
+  2008-era XML that Rojo can't read (embedded `<binary>` textures, a second root Humanoid)
+  is cleaned up first. Handles `.rbxm` and `.rbxmx`. A downloaded `.rbxm` that is really
+  XML (starts with `<roblox ` rather than `<roblox!`) must be renamed to `.rbxmx`.
 - `tools/verify-rigs.py test.rbxl`: confirms every character path in a built place holds a rig
   that loads as-is.
 

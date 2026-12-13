@@ -38,6 +38,7 @@ local PlayerSpeedManager = require(ServerScriptService.Managers.PlayerManager.Pl
 local Achievements = require(ReplicatedStorage.Assets.Achievements)
 local Types = require(ReplicatedStorage.Classes.Types)
 local Utils = require(ReplicatedStorage.Modules.Utils)
+local Counterattack = require(ReplicatedStorage.Modules.Counterattack)
 local GameMode = require(ReplicatedStorage.Modules.GameMode)
 local Network = require(ReplicatedStorage.Modules.Network)
 local Janitor = require(ReplicatedStorage.Packages.Janitor)
@@ -180,6 +181,11 @@ function CommonFunctions.DamagePlayer(DamageSettings: DamagePlayerSettings)
 	local Role = Char:FindFirstChild("Role")
 	if DamageSettings.Damage > 0 then
 		DamageSettings.Damage = GameMode.ScaleCombatDamage(DamageSettings.Damage)
+		-- Universal Counterattack: inside the target's deflect window the hit goes back to
+		-- the attacker instead (ReplicatedStorage.Modules.Counterattack).
+		if attacker and Counterattack.TryReflect(Char, attacker, DamageSettings.Damage) then
+			return
+		end
 		-- Remember the last person who hurt them so kill credit lands even when the
 		-- finishing blow comes from a status effect. In a Free For All this has to apply
 		-- to killers too, since in that mode killers are the ones dying.

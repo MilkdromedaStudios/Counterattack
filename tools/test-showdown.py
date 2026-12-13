@@ -21,7 +21,14 @@ for name, config in fighters.items():
     for label,kind,damage,distance,cooldown in moves:
         assert kind in kinds and float(cooldown)>0,(name,label)
         assert int(damage)>=0 and int(distance)>=0
-    model=ET.parse(root/'src/ReplicatedStorage/Assets/Characters/Killer'/f'{name}.rbxmx').getroot().find('Item')
+    # Marketplace rigs: binary .rbxm ones are checked by tools/verify-rigs.py on a built place;
+    # the XML ones get the same R6 checks here.
+    rigs=root/'src/ReplicatedStorage/Assets/Characters/Killer'
+    if (rigs/f'{name}.rbxm').is_file():
+        assert not (rigs/f'{name}.rbxmx').exists(),name
+        assert (rigs/f'{name}.rbxm').read_bytes()[:8]==b'<roblox!',name
+        continue
+    model=ET.parse(rigs/f'{name}.rbxmx').getroot().find('Item')
     assert model is not None and model.get('class')=='Model'
     children=list(model.findall('Item'))
     by_name={i.findtext('Properties/string[@name="Name"]'):i for i in children}
@@ -40,4 +47,4 @@ for name, config in fighters.items():
             # Rojo writes WeldConstraint refs as Part0Internal/Part1Internal
             assert all((item.findtext(f'Properties/Ref[@name="{p}"]') or item.findtext(f'Properties/Ref[@name="{p}Internal"]')) in refs for p in ('Part0','Part1'))
     assert not any(i.get('class') in {'Script','LocalScript','ModuleScript'} for i in model.iter('Item'))
-print('29 new fighter definitions and R6 XML structures verified; existing Superman present.')
+print('29 fighter definitions and their rigs verified (XML R6 structure checked for .rbxmx); existing Superman present.')

@@ -25,8 +25,9 @@ local CommonFunctions = RunService:IsServer() and require(ServerScriptService.Sy
     choice of which way you'd rather lose, and that's the whole character.
 
     Everything else feeds that: Mirrorstep teleports it to whoever it Marked, so looking
-    away puts Verity in your face. The Reckoning turns marks into real damage. It plays
-    as a killer that farms your instincts rather than your positioning.
+    away puts Verity in your face. Knowledge shows it everyone and Marks the closest.
+    Monster Mode turns all of it into real damage. It plays as a killer that farms your
+    instincts rather than your positioning.
 ]=]
 
 --------------------------------------------------------------------------------
@@ -142,18 +143,70 @@ local function MirrorstepBehaviour(self: Types.Ability)
 end
 
 --[=[
-    THE RECKONING (R)
+    KNOWLEDGE (R)
 
-    A window where Verity's slashes start applying Fragile, so every hit makes the next
-    one land harder. Paired with Speed so it can actually reach people during it.
-
-    Implemented as a character attribute the slash reads, rather than by swapping the
-    slash's config out and back — attributes replicate, so the client's copy of the
-    slash sees the same state the server's does with no extra networking.
+    It already knows. For a few seconds every fighter in the arena is revealed to Verity,
+    wherever they are, and the closest few it can see are Marked: which is exactly what
+    Mirrorstep reaches for and what Verdict punishes. One button that turns "where is
+    everyone" into "who do I take first".
 ]=]
-local function ReckoningBehaviour(self: Types.Ability)
+local function KnowledgeBehaviour(self: Types.Ability)
     if not RunService:IsServer() then
-        self.OwnerProperties.FOVManager:AddFOVFactor(self.Name, 1.1)
+        self.OwnerProperties.FOVManager:AddFOVFactor(self.Name, 1.12)
+        self:AddConnection(task.delay(0.6, function()
+            self.OwnerProperties.FOVManager:RemoveFOVFactor(self.Name)
+        end))
+        return
+    end
+
+    local Char = self.OwnerProperties.Character
+    local Origin = self.OwnerProperties.HRP.Position
+
+    AbilityFX.Ring(Origin, self.MarkRange, VERITY_COLOUR)
+    AbilityFX.Text(Origin + Vector3.new(0, 6, 0), "I KNOW", VERITY_COLOUR, 1.2)
+
+    -- Everyone, everywhere: revealed to Verity alone.
+    local Seen = {}
+    for _, Target: Model in CombatUtils.GetFightersInRadius(Origin, self.RevealRange, Char) do
+        Utils.Player.RevealPlayerAuraTo(self.Owner, Target, self.RevealDuration, VERITY_COLOUR)
+        local TargetRoot = Utils.Character.GetRootPart(Target)
+        if TargetRoot then
+            table.insert(Seen, {Target = Target, Distance = (TargetRoot.Position - Origin).Magnitude, Root = TargetRoot})
+        end
+    end
+
+    -- The closest few it can actually see are Marked for the whole arena.
+    table.sort(Seen, function(a, b) return a.Distance < b.Distance end)
+    local Marked = 0
+    for _, Entry in Seen do
+        if Marked >= self.MarkCount or Entry.Distance > self.MarkRange then
+            break
+        end
+        if CombatUtils.HasLineOfSight(Origin, Entry.Root.Position, {Char, Entry.Target}) then
+            CombatUtils.ApplyEffectTo(Entry.Target, "Marked", 1, self.MarkDuration)
+            AbilityFX.Beam(Origin, Entry.Root.Position, VERITY_COLOUR, {Width = 0.25, Duration = 0.35, Transparency = 0.2})
+            Marked += 1
+        end
+    end
+
+    Utils.Misc.Print(("[Verity] Knowledge revealed %d and marked %d"):format(#Seen, Marked))
+end
+
+--[=[
+    MONSTER MODE (F)
+
+    The truth stops pretending. Verity grows, heals a little, gains Speed and Resistance,
+    hits harder, and its slashes stack Fragile, so every hit makes the next land harder.
+    Its own aura is revealed to everyone for the whole window: everybody sees the monster
+    coming, and it doesn't care.
+
+    The Fragile-stacking is a character attribute the slash reads, so the client's copy
+    of the slash sees the same state as the server's with no extra networking.
+]=]
+local function MonsterModeBehaviour(self: Types.Ability)
+    if not RunService:IsServer() then
+        self.OwnerProperties.FOVManager:AddFOVFactor(self.Name, 1.15)
+        AbilityClient.Shake(0.6, 0.5)
         self:AddConnection(task.delay(self.Duration, function()
             self.OwnerProperties.FOVManager:RemoveFOVFactor(self.Name)
         end))
@@ -161,24 +214,35 @@ local function ReckoningBehaviour(self: Types.Ability)
     end
 
     local Char = self.OwnerProperties.Character
-    Char:SetAttribute("VerityReckoning", true)
+    local Humanoid = self.OwnerProperties.Humanoid
+    local Root = self.OwnerProperties.HRP
+    Char:SetAttribute("VerityMonsterMode", true)
+    Char:SetAttribute("AbilityDamageMultiplier", self.DamageMultiplier)
+
+    -- Grow. Remembered so it shrinks back to exactly what it was.
+    local OldScale = Char:GetScale()
+    pcall(Char.ScaleTo, Char, OldScale * self.Scale)
+
+    Humanoid.Health = math.min(Humanoid.MaxHealth, Humanoid.Health + Humanoid.MaxHealth * self.HealPercent / 100)
 
     CommonFunctions.ApplyEffect({
-        TargetHumanoid = self.OwnerProperties.Humanoid,
-        EffectSettings = {
-            Name = "Speed",
-            Level = self.SpeedLevel,
-            Duration = self.Duration,
-        },
+        TargetHumanoid = Humanoid,
+        EffectSettings = {Name = "Speed", Level = self.SpeedLevel, Duration = self.Duration},
     })
+    CombatUtils.ApplyEffectTo(Char, "Resistance", self.ResistanceLevel, self.Duration)
 
-    -- Everyone gets to see it coming. A power window that nobody can react to isn't
-    -- a power window, it's an ambush — and Verity already has one of those.
+    -- Everyone gets to see it coming.
     CombatUtils.RevealToEveryone(Char, self.Duration, Color3.fromRGB(255, 40, 90))
+    AbilityFX.Tint(Char, Color3.fromRGB(255, 30, 80), self.Duration, {FillTransparency = 0.6})
+    AbilityFX.Shockwave(Root.Position, 22, VERITY_COLOUR, 14)
+    AbilityFX.ShakeInRadius(Root.Position, 45, 0.8, 0.6, Char)
+    AbilityFX.Text(Root.Position + Vector3.new(0, 7, 0), "MONSTER MODE", Color3.fromRGB(255, 40, 90), 1.4)
 
     self:AddConnection(task.delay(self.Duration, function()
         if Char and Char.Parent then
-            Char:SetAttribute("VerityReckoning", false)
+            Char:SetAttribute("VerityMonsterMode", false)
+            Char:SetAttribute("AbilityDamageMultiplier", nil)
+            pcall(Char.ScaleTo, Char, OldScale)
         end
     end))
 end
@@ -194,7 +258,7 @@ end
     whichever side of that no-win choice you landed on, the swing that follows punishes it.
 
     That is the character in one line. Confession asks an unanswerable question; Verdict
-    collects on the answer. It still stacks `Fragile` during The Reckoning, as it did before.
+    collects on the answer. During Monster Mode it also stacks `Fragile`.
 ]=]
 local function VeritySlashBehaviour(self: Types.Ability)
     if not RunService:IsServer() then
@@ -206,7 +270,7 @@ local function VeritySlashBehaviour(self: Types.Ability)
 
     Sounds.PlaySound(self.UseSound, {Parent = Root, Volume = 0.6, MinPitch = 0.9, MaxPitch = 1.05})
 
-    local Empowered = self.OwnerProperties.Character:GetAttribute("VerityReckoning") == true
+    local Empowered = self.OwnerProperties.Character:GetAttribute("VerityMonsterMode") == true
 
     task.delay(self.Delay, function()
         if not Root or not Root.Parent then
@@ -404,16 +468,38 @@ local Verity: Types.Killer = Character.CreateKiller({
                 Behaviour = MirrorstepBehaviour,
             }),
 
-            Reckoning = Ability.New({
-                Name = "The Reckoning",
+            Knowledge = Ability.New({
+                Name = "Knowledge",
                 InputName = "ThirdAbility",
-                Cooldown = 58,
-                Duration = 8,
+                Cooldown = 24,
+                Duration = 0.8,
 
-                SpeedLevel = 2,
+                --- Studs: everyone this close (effectively the whole arena) is revealed.
+                RevealRange = 400,
+                RevealDuration = 7,
+                --- The closest this many, within `MarkRange` and in sight, get Marked.
+                MarkCount = 3,
+                MarkRange = 70,
+                MarkDuration = 8,
                 DisableSlashOnPerform = false,
 
-                Behaviour = ReckoningBehaviour,
+                Behaviour = KnowledgeBehaviour,
+            }),
+
+            MonsterMode = Ability.New({
+                Name = "Monster Mode",
+                InputName = "FourthAbility",
+                Cooldown = 50,
+                Duration = 9,
+
+                Scale = 1.35,
+                HealPercent = 15,
+                SpeedLevel = 2,
+                ResistanceLevel = 2,
+                DamageMultiplier = 1.3,
+                DisableSlashOnPerform = false,
+
+                Behaviour = MonsterModeBehaviour,
             }),
 
             Witness = Ability.New({
@@ -471,7 +557,7 @@ Verity.Config.Description = {
         Text = {
             tostring(Abilities.Slash.Damage).." damage, and <b>"..tostring(Abilities.Slash.Damage + Abilities.Slash.JudgedBonus).." against anybody already carrying Marked or Blindness</b>.",
             "Those are exactly the two outcomes of <b>Confession</b>. Whichever side of that no-win choice you landed on, this collects on it.",
-            "During <b>The Reckoning</b> it also stacks <b>Fragile "..tostring(Abilities.Slash.FragileLevel).."</b>.",
+            "During <b>Monster Mode</b> it also stacks <b>Fragile "..tostring(Abilities.Slash.FragileLevel).."</b>.",
         },
     },
 
@@ -496,13 +582,26 @@ Verity.Config.Description = {
         },
     },
 
-    {Type = "Header", Text = Abilities.Reckoning.Name:upper()},
+    {Type = "Header", Text = Abilities.Knowledge.Name:upper()},
     {
         Type = "Text",
         Text = {
-            "For "..tostring(Abilities.Reckoning.Duration).." seconds "..NameLabel.." gains <b>Speed "..
-                Utils.Math.IntToRoman(Abilities.Reckoning.SpeedLevel).."</b> and its slashes begin stacking <b>Fragile</b>.",
-            "Its own aura is revealed to everyone for the duration. Everybody sees it coming.",
+            "Every fighter within "..tostring(Abilities.Knowledge.RevealRange).." studs (the whole arena) is revealed to "..NameLabel..
+                " for "..tostring(Abilities.Knowledge.RevealDuration).." seconds.",
+            "The closest "..tostring(Abilities.Knowledge.MarkCount).." it can see within "..tostring(Abilities.Knowledge.MarkRange)..
+                " studs are <b>Marked</b> for "..tostring(Abilities.Knowledge.MarkDuration).." seconds: ready for <b>Mirrorstep</b> and <b>Verdict</b>.",
+        },
+    },
+
+    {Type = "Header", Text = Abilities.MonsterMode.Name:upper()},
+    {
+        Type = "Text",
+        Text = {
+            "For "..tostring(Abilities.MonsterMode.Duration).." seconds "..NameLabel.." grows, heals "..tostring(Abilities.MonsterMode.HealPercent)..
+                "% of its health, and gains <b>Speed "..Utils.Math.IntToRoman(Abilities.MonsterMode.SpeedLevel).."</b> and <b>Resistance "..
+                Utils.Math.IntToRoman(Abilities.MonsterMode.ResistanceLevel).."</b>.",
+            "It deals "..tostring(math.round((Abilities.MonsterMode.DamageMultiplier - 1) * 100)).."% more damage and its slashes stack <b>Fragile</b>.",
+            "Its own aura is revealed to everyone for the duration. Everybody sees the monster coming.",
         },
     },
 

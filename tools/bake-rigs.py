@@ -97,7 +97,30 @@ WRAPPED_BODIES = {
             "LockedToPart": ("bool", "true"),
         }},
     },
+    # 139924978561832 "Care Bear" (codytherooster): one bear MeshPart (65x89x58 as
+    # uploaded), scaled to a 5.5-stud fighter
+    ("Killer", "CareBears"): {"size": [4.03, 5.5, 3.59], "centre": [0, 2.75, 0]},
+    # 135481612556256 "shadow-wraith-the-silent-blade" (vSwordd): one wraith MeshPart
+    ("Killer", "Hollowmark"): {"size": [3.97, 6.5, 3.39], "centre": [0, 3.25, 0]},
 }
+
+# Rigs from a download that holds several characters: the nested rig to keep.
+NESTED_RIGS = {
+    # 91985386 "Bill & Ted" (castlevania25000): both rigs in one model
+    ("Killer", "BillPreston"): "Bill S. Preston",
+    ("Killer", "TheodoreLogan"): "Theodore Logan",
+}
+
+# Rigs whose scripts are all removed. A character rig is driven by the game's own code,
+# so scripts shipped with a model only get in the way (or worse).
+STRIP_SCRIPTS = {
+    # castlevania25000's models carry an old ragdoll kit: one script copies itself into
+    # every player's character from Players.ChildAdded, another unparents the Humanoid on
+    # death. Audited harmless (no remote code), but both fight the game.
+    ("Killer", "AaronCarter"), ("Killer", "LoPan"),
+    ("Killer", "BillPreston"), ("Killer", "TheodoreLogan"),
+}
+SCRIPT_CLASSES = {"Script", "LocalScript", "ModuleScript"}
 
 # Stock R6 body, feet at y = 0: name -> (size, centre, CanCollide)
 STOCK_R6 = {
@@ -314,13 +337,14 @@ def has_r15_body(t, m):
             and all(t.is_basepart(t.child(m, n)) for n in R15_PARTS))
 
 
-def unwrap(t, rig, rig_name):
+def unwrap(t, rig, rig_name, prefer=None):
     if usable_root(t, rig) or has_r6_body(t, rig) or has_r15_body(t, rig):
         return rig
+    want = (prefer or rig_name).lower()
     named = working = body = None
     for d in t.descendants(rig):
         if t.cls(d) == "Model" and (usable_root(t, d) or has_r6_body(t, d) or has_r15_body(t, d)):
-            if named is None and t.name(d).lower() == rig_name.lower():
+            if named is None and t.name(d).lower() == want:
                 named = d
             if working is None and usable_root(t, d):
                 working = d
@@ -753,27 +777,90 @@ def rojo_convert(src, dst, workdir, name):
     ext = os.path.splitext(src)[1]
     staged = os.path.join(workdir, "model" + ext)
     shutil.copyfile(src, staged)
+    notes = sanitize_xml(staged) if ext == ".rbxmx" else []
     proj = os.path.join(workdir, "convert.project.json")
     with open(proj, "w") as f:
         json.dump({"name": name, "tree": {"$path": "model" + ext}}, f)
     r = subprocess.run(["rojo", "build", proj, "-o", dst], capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(f"rojo build failed for {src}:\n{r.stdout}{r.stderr}")
+    return notes
+
+
+def sanitize_xml(path):
+    """Old (2008-era) XML models that Rojo refuses to read, fixed before it reads them.
+
+      * A texture embedded as <Content><binary>: Rojo only reads <url>/<null>. A decal
+        named "face" gets the stock face (what those embedded images are); anything
+        else loses the embedded image.
+      * A Humanoid published next to the model: Rojo only reads files with one
+        top-level instance, so it is moved into the model (or dropped, if the model
+        already has its own).
+    """
+    doc = ET.parse(path)
+    root = doc.getroot()
+    notes = []
+    for item in root.iter("Item"):
+        props = item.find("Properties")
+        if props is None:
+            continue
+        name_el = props.find("string[@name='Name']")
+        for content in props.findall("Content"):
+            binary = content.find("binary")
+            if binary is None:
+                continue
+            content.remove(binary)
+            if item.get("class") == "Decal" and name_el is not None and name_el.text == "face":
+                ET.SubElement(content, "url").text = "rbxasset://textures/face.png"
+                notes.append(f"embedded {content.get('name')} of decal 'face' -> stock face")
+            else:
+                ET.SubElement(content, "null")
+                label = name_el.text if name_el is not None else item.get("class")
+                notes.append(f"dropped embedded {content.get('name')} of {item.get('class')} '{label}'")
+    tops = root.findall("Item")
+    if len(tops) == 2 and sorted(i.get("class") for i in tops) == ["Humanoid", "Model"]:
+        hum = next(i for i in tops if i.get("class") == "Humanoid")
+        model = next(i for i in tops if i.get("class") == "Model")
+        root.remove(hum)
+        if any(c.get("class") == "Humanoid" for c in model.findall("Item")):
+            notes.append("removed a stray second Humanoid next to the model")
+        else:
+            model.append(hum)
+            notes.append("moved the loose root Humanoid into the model")
+    if notes:
+        doc.write(path, encoding="utf-8", xml_declaration=False)
+    return notes
 
 
 def bake(role, path, check):
     name = os.path.splitext(os.path.basename(path))[0]
     with tempfile.TemporaryDirectory() as work:
         xml = os.path.join(work, "in.rbxmx")
-        rojo_convert(path, xml, work, name)
+        notes = rojo_convert(path, xml, work, name)
         t = Tree(xml)
+        t.changes.extend(notes)
         roots = t.children(t.root_el)
         spec = WRAPPED_BODIES.get((role, name))
+        if spec and len(roots) == 1 and t.cls(roots[0]) == "Model":
+            # A Model holding nothing but the one part: wrap the part itself.
+            kids = t.children(roots[0])
+            if len(kids) == 1 and t.is_basepart(kids[0]):
+                part, top = kids[0], t.parent[roots[0]]
+                t.move(part, top, list(top).index(roots[0]))
+                t.destroy(roots[0])
+                roots = [part]
         if spec and len(roots) == 1 and t.is_basepart(roots[0]):
             roots = [wrap_part(t, roots[0], name, spec)]
         if len(roots) != 1 or t.cls(roots[0]) != "Model":
             return name, ["skipped: root is not a single Model"]
-        rig = unwrap(t, roots[0], name)
+        if (role, name) in STRIP_SCRIPTS:
+            scripts = [d for d in t.descendants(roots[0]) if t.cls(d) in SCRIPT_CLASSES]
+            for d in scripts:
+                if d in t.parent:  # a nested script goes with its parent
+                    t.destroy(d)
+            if scripts:
+                t.changes.append(f"removed {len(scripts)} script(s)")
+        rig = unwrap(t, roots[0], name, NESTED_RIGS.get((role, name)))
         convert_r15(t, rig)
         convert_custom(t, rig, role, name)
         repair_r6(t, rig)

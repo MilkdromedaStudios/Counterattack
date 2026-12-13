@@ -50,6 +50,35 @@ ALIASES = {
     "Shrek": ["Shrek ogre", "Shrek R6 rig"],
     "SpongeBob": ["Spongebob Squarepants", "Sponge Bob"],
     "Commander": ["Soldier Commander", "Military Commander", "Army Commander"],
+    "AbrahamLincoln": ["Lincoln"],
+    "BenitoMussolini": ["Mussolini"],
+    "BillPreston": ["Bill and Ted", "Bill Preston", "Bill & Ted"],
+    "TheodoreLogan": ["Ted Logan", "Bill and Ted", "Bill & Ted"],
+    "CaptainKirk": ["Captain Kirk", "James T Kirk", "Star Trek Kirk"],
+    "Spock": ["Star Trek Spock"],
+    "DocOck": ["Doctor Octopus", "Doc Ock"],
+    "GandalfGrey": ["Gandalf the Grey", "Gandalf"],
+    "GandalfWhite": ["Gandalf the White", "Gandalf"],
+    "TheRock": ["Dwayne Johnson", "The Rock"],
+    "Shaq": ["Shaquille O'Neal", "Shaquille"],
+    "Terminator": ["T-800", "T800"],
+    "CareBears": ["Care Bear"],
+    "BlueMeanie": ["Blue Meanies", "Yellow Submarine"],
+    "Jambi": ["Jambi Genie", "Genie"],
+    "LoPan": ["Lo Pan", "Big Trouble in Little China"],
+    "MrRogers": ["Mister Rogers", "Fred Rogers"],
+    "HulkHogan": ["Hulk Hogan", "Hogan"],
+    "ChuckNorris": ["Chuck Norris"],
+    "JackieChan": ["Jackie Chan"],
+    "IndianaJones": ["Indiana Jones", "Indy"],
+    "BlackKnight": ["Black Knight"],
+    "OptimusPrime": ["Optimus Prime", "Optimus"],
+    "DarthVader": ["Darth Vader", "Vader"],
+    "Robocop": ["RoboCop"],
+    "CowboyCurtis": ["Cowboy Curtis", "Cowboy"],
+    "AaronCarter": ["Aaron Carter"],
+    "Batman": ["The Batman"],
+    "Godzilla": ["Gojira"],
 }
 
 
@@ -110,6 +139,11 @@ def main():
     ap.add_argument("--allow-repair", action="store_true",
                     help="accept rigs tools/bake-rigs.py can repair when no clean rig exists (run it after installing)")
     ap.add_argument("--exclude-ids", default="", help="comma-separated asset IDs never to pick")
+    ap.add_argument("--replace", action="store_true",
+                    help="search even when a rig exists; on a find, the new .rbxm replaces it (any .rbxmx is removed)")
+    ap.add_argument("--query", action="append", default=[], metavar="NAME=QUERY",
+                    help="extra search query for one module; with --any-title its results skip the title match")
+    ap.add_argument("--any-title", default="", help="comma-separated modules whose candidates need not name the character")
     a = ap.parse_args()
     q = os.path.abspath(a.quarantine)
     if q.startswith(os.path.join(ROOT, "src")):
@@ -118,6 +152,11 @@ def main():
     skip = {x for x in a.skip.split(",") if x}
     excluded = {x for x in a.exclude_ids.split(",") if x}
     report = []
+    extra = {}
+    for qv in a.query:
+        k, _, v = qv.partition("=")
+        extra.setdefault(k, []).append(v)
+    any_title = {x for x in a.any_title.split(",") if x}
 
     for name, role, display in modules():
         if (only and name not in only) or name in skip:
@@ -125,12 +164,12 @@ def main():
         entry = {"name": name, "role": role, "display": display,
                  "target": os.path.relpath(os.path.join(RIGS, role, name + ".rbxm"), ROOT)}
         report.append(entry)
-        if rig_exists(name, role):
+        if rig_exists(name, role) and not a.replace:
             entry["status"] = "exists"
             print(f"[{name}] rig already present, skipped", flush=True)
             continue
         aliases = ALIASES.get(name, [])
-        queries = [f"{display} R6", f"{display} rig", display]
+        queries = list(extra.get(name, [])) + [f"{display} R6", f"{display} rig", display]
         for al in aliases:
             queries += [f"{al} R6", al]
         seen, cands = set(), []
@@ -150,7 +189,7 @@ def main():
         # Only models whose title actually names the character: a rig check alone
         # happily accepts any random R6 avatar the search falls back to.
         keys = {norm(name), norm(display)} | {norm(x) for x in aliases}
-        cands = [r for r in cands if any(k and k in norm(r["name"]) for k in keys)
+        cands = [r for r in cands if (name in any_title or any(k and k in norm(r["name"]) for k in keys))
                  and r["id"] not in excluded]
         # verified creators first, then models reporting no scripts; otherwise keep search order
         cands.sort(key=lambda r: (not r["verified"], r["scripts"] not in ("scripts:0",)))
@@ -204,6 +243,12 @@ def main():
                 entry["runtime_repair"] = best_repair[2]
             dest = os.path.join(ROOT, entry["target"])
             shutil.copyfile(pick[1], dest)
+            if a.replace:
+                for ext in (".rbxmx", ".model.json"):
+                    old = os.path.join(RIGS, role, name + ext)
+                    if os.path.exists(old):
+                        os.remove(old)
+                        print(f"[{name}]    replaced {os.path.relpath(old, ROOT)}", flush=True)
             entry["status"] = "installed"
             entry["picked"] = pick[0]
             print(f"[{name}] -> installed {pick[0]['id']} at {entry['target']}", flush=True)
