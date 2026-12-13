@@ -1,6 +1,6 @@
 # The Ultimate Showdown roster update
 
-29 additional fighters plus the existing Superman. New characters use the fighter economy described below, the existing inventory equip flow, and server-side Ability/CombatUtils hooks. Existing roster and mechanics are retained. Models are Creator Store models, audited and baked to R6 (see Fighter models below), except Benito Mussolini, which still uses the original stylized R6 geometry because the store has no model of him. They reuse engine R6 locomotion; attack-specific procedural Motor6D poses animate the actual models. Bespoke uploaded animation assets are not included. All stats are initial balance values, not playtest-validated.
+29 additional fighters plus the existing Superman. New characters use the fighter economy described below, the existing inventory equip flow, and server-side Ability/CombatUtils hooks. Existing roster and mechanics are retained. Models are Creator Store models, audited and baked to R6 (see Fighter models below). They reuse engine R6 locomotion; attack-specific procedural Motor6D poses animate the actual models. Bespoke uploaded animation assets are not included. All stats are initial balance values, not playtest-validated.
 
 ## Studio sync
 
@@ -155,6 +155,7 @@ The 29 Showdown fighters used to be rigs built from code. They now use Creator S
 |---|---|---|---|
 | AaronCarter | 94748769 | Aaron Carter (castlevania25000) | ragdoll scripts stripped |
 | AbrahamLincoln | 102042011871199 | Ohma_AbrahamLincoln_Verified (Necrograce) | |
+| BenitoMussolini | 329099542 | Dictator (Dellkiller123) | stand-in: Roblox filters the name, so no model is titled after him; hat-giver script stripped |
 | Batman | 11202833925 | Batman Model (RealEarthy) | |
 | BillPreston | 91985386 | Bill & Ted (castlevania25000) | Bill's half of the two-rig model; ragdoll scripts stripped |
 | BlackKnight | 11817213737 | The Black Knight (tmnddy) | R15 converted to R6 |
@@ -184,7 +185,7 @@ The 29 Showdown fighters used to be rigs built from code. They now use Creator S
 | TheodoreLogan | 91985386 | Bill & Ted (castlevania25000) | Ted's half of the two-rig model; ragdoll scripts stripped |
 | TheRock | 8585519087 | Bean Man (TheRock) (erseanjohn_STRUCID) | |
 
-BenitoMussolini keeps the original geometry: a Creator Store search finds no model of him.
+Roblox filters "Mussolini" as a search term, so BenitoMussolini uses 329099542 "Dictator" (officer's cap, grey uniform with medals, moustache, sabre). Its `Hair` part held a classic hat-giver script that hands a copy of the hair to anyone who touches it; nothing malicious, but it was stripped. Roblox's community rules prohibit depicting real extremist figures, so this fighter is a moderation risk for a public game.
 
 The castlevania25000 models shipped an old public ragdoll kit (5 scripts each). The audit found nothing malicious: no `require(id)`, HttpService, loadstring or obfuscation. They were still removed, because one copies itself into every player's character from `Players.ChildAdded` and another unparents the Humanoid on death.
 

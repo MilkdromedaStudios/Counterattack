@@ -119,6 +119,9 @@ STRIP_SCRIPTS = {
     # death. Audited harmless (no remote code), but both fight the game.
     ("Killer", "AaronCarter"), ("Killer", "LoPan"),
     ("Killer", "BillPreston"), ("Killer", "TheodoreLogan"),
+    # 329099542 "Dictator" (Dellkiller123): a classic hat-giver script in its Hair part
+    # hands a copy of the hair to anyone who touches it
+    ("Killer", "BenitoMussolini"),
 }
 SCRIPT_CLASSES = {"Script", "LocalScript", "ModuleScript"}
 
