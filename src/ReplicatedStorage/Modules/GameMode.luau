@@ -50,7 +50,11 @@ local GameMode = {
 
 GameMode.Config = {
     -- Shared positive combat damage multiplier. Keep character base stats unchanged.
-    CombatDamageScale = 3,
+    -- 3.75 (was 3): fights end faster. tools/test-combat-damage.luau checks the numbers.
+    CombatDamageScale = 3.75,
+    --- Every ability cooldown is multiplied by this (on top of the round mode's own
+    --- `CooldownScale`). 0.7 = 30% shorter cooldowns, so more is happening at once.
+    CooldownScale = 0.7,
     ----------------------------------------------------------------------------
     -- ROUND TIMINGS (`UseRounds = true`)
     ----------------------------------------------------------------------------
@@ -125,14 +129,14 @@ GameMode.Config = {
     ]=]
     SoloInStudio = true,
     --- Seconds players stand frozen at the start of a round while the intro plays.
-    IntroTime = 3,
+    IntroTime = 2,
 
     ----------------------------------------------------------------------------
     -- COMBAT
     ----------------------------------------------------------------------------
 
     --- Seconds of damage and stun immunity granted on spawning into the arena.
-    JoinProtection = 5,
+    JoinProtection = 3,
     --- Minimum distance in studs a spawning fighter tries to keep from everyone else.
     SafeSpawnDistance = 60,
 
@@ -165,28 +169,31 @@ GameMode.Config = {
     ]=]
     Bots = {
         Enabled = true,
-        --- Fighters per round, players included. 50 = 49 bots with one player.
-        FillTo = 50,
+        --- Fighters per round, players included. 80 = 79 bots with one player.
+        FillTo = 80,
         --- No bots at all once this many players are in the round.
-        OnlyBelowPlayers = 50,
+        OnlyBelowPlayers = 80,
         --- Hard cap on bots in one round, whatever `FillTo` says. Each bot is a full
         --- server-simulated character, so this is what protects server performance.
-        MaxBots = 60,
+        MaxBots = 90,
         --- Pathfinding requests all bots together may make per second. Past this, a
         --- bot keeps following its old path (or walks straight) until the next slot.
-        PathfindsPerSecond = 15,
+        PathfindsPerSecond = 20,
         --- Bots think less often in big crowds: decision time grows with the square
-        --- root of (bots / this). At 50 bots that's about 1.6x slower, ~4 decisions a second.
-        ThinkCrowd = 20,
+        --- root of (bots / this). At 80 bots that's about 1.8x slower, ~3.5 decisions a second.
+        ThinkCrowd = 25,
         --- Shown after a bot's fighter name above its head, so nobody mistakes it for a person.
         NameTag = "[BOT]",
         --- Multipliers on the fighter's own stats. Bots are a touch weaker than players.
         HealthScale = 0.8,
         DamageScale = 0.85,
         SpeedScale = 1.1,
-        CooldownScale = 1.35,
+        CooldownScale = 1.1,
         --- 0-1: how sharp bots are (aim, reaction time). Each bot varies around this.
-        Skill = 0.6,
+        Skill = 0.65,
+        --- Chance per decision (times `Skill`) that a bot uses Counterattack when its
+        --- target is in its face. Right after taking a hit it's much likelier.
+        CounterChance = 0.12,
         --- Studs added to a fighter's "distance" per bot already on them, so a crowd
         --- spreads over many fights instead of piling on one.
         CrowdPenalty = 30,
@@ -199,11 +206,37 @@ GameMode.Config = {
     },
 
     ----------------------------------------------------------------------------
+    -- SHRINKING ARENA (ServerScriptService.Managers.ArenaStorm)
+    ----------------------------------------------------------------------------
+
+    --[=[
+        Every round, a storm wall closes in on the middle of the map so nobody can hide
+        and the whole lobby ends up in one brawl. Outside the ring you lose a share of
+        your max health every second, more as the storm tightens.
+    ]=]
+    Storm = {
+        Enabled = true,
+        --- Seconds after FIGHT! before the ring starts moving.
+        Delay = 20,
+        --- Seconds to close from the starting ring to `FinalRadius`.
+        ShrinkTime = 120,
+        --- Studs: the ring never gets smaller than this.
+        FinalRadius = 22,
+        --- Studs added outside the furthest spawn point / fighter for the starting ring.
+        StartPadding = 25,
+        --- % of max health lost per second outside the ring at the start...
+        DamagePercent = 5,
+        --- ...multiplied up to this by the time the ring has fully closed.
+        LateMultiplier = 3,
+        Color = Color3.fromRGB(170, 70, 255),
+    },
+
+    ----------------------------------------------------------------------------
     -- OPEN-ARENA ONLY (`UseRounds = false`)
     ----------------------------------------------------------------------------
 
     --- Seconds a dead fighter waits before PLAY works again. `0` for instant re-entry.
-    RespawnCooldown = 3,
+    RespawnCooldown = 1,
 }
 
 -- Each successful round draws from this pool. No immediate repeats.

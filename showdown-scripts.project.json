@@ -38,6 +38,9 @@
         "CombatUtils": {
           "$path": "src/ReplicatedStorage/Modules/CombatUtils.luau",
           "$ignoreUnknownInstances": true
+        },
+        "Counterattack": {
+          "$path": "src/ReplicatedStorage/Modules/Counterattack.luau"
         }
       },
       "Assets": {
@@ -123,6 +126,9 @@
           "RoundPlayerList": {
             "$path": "src/StarterPlayerScripts/UI/RoundPlayerList.luau",
             "$ignoreUnknownInstances": true
+          },
+          "CounterattackButton": {
+            "$path": "src/StarterPlayerScripts/UI/CounterattackButton.luau"
           }
         }
       }
@@ -138,6 +144,9 @@
         },
         "BotManager": {
           "$path": "src/ServerScriptService/Managers/BotManager.luau"
+        },
+        "ArenaStorm": {
+          "$path": "src/ServerScriptService/Managers/ArenaStorm.luau"
         },
         "SaveManager": {
           "$path": "src/ServerScriptService/Managers/SaveManager",

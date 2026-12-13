@@ -2,16 +2,739 @@
   <Item class="Model" referent="0">
     <Properties>
       <string name="Name">Spock</string>
+      <bool name="archivable">true</bool>
+      <CoordinateFrame name="ModelInPrimary">
+        <X>0</X>
+        <Y>0</Y>
+        <Z>0</Z>
+        <R00>1</R00>
+        <R01>0</R01>
+        <R02>0</R02>
+        <R10>0</R10>
+        <R11>1</R11>
+        <R12>0</R12>
+        <R20>0</R20>
+        <R21>0</R21>
+        <R22>1</R22>
+      </CoordinateFrame>
       <bool name="NeedsPivotMigration">false</bool>
       <Ref name="PrimaryPart">1</Ref>
     </Properties>
-    <Item class="Part" referent="1">
+    <Item class="Pants" referent="2">
       <Properties>
-        <string name="Name">HumanoidRootPart</string>
+        <string name="Name">Pants</string>
+        <bool name="archivable">true</bool>
+        <ContentId name="PantsTemplate">
+          <url>http://www.roblox.com/asset/?id=44029634</url>
+        </ContentId>
+      </Properties>
+    </Item>
+    <Item class="Shirt" referent="3">
+      <Properties>
+        <string name="Name">Shirt</string>
+        <bool name="archivable">true</bool>
+        <ContentId name="ShirtTemplate">
+          <url>http://www.roblox.com/asset/?id=33028513</url>
+        </ContentId>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="4">
+      <Properties>
+        <string name="Name">Head</string>
         <bool name="Anchored">false</bool>
+        <bool name="archivable">true</bool>
+        <float name="BackParamA">-0.5</float>
+        <float name="BackParamB">0.5</float>
+        <token name="BackSurface">0</token>
+        <token name="BackSurfaceInput">0</token>
+        <float name="BottomParamA">-0.5</float>
+        <float name="BottomParamB">0.5</float>
+        <token name="BottomSurface">4</token>
+        <token name="BottomSurfaceInput">0</token>
         <CoordinateFrame name="CFrame">
+          <X>36.000164</X>
+          <Y>5.5990696</Y>
+          <Z>-40.16797</Z>
+          <R00>0.9999991</R00>
+          <R01>0.00009747156</R01>
+          <R02>0.0013133044</R02>
+          <R10>-0.00009840326</R10>
+          <R11>0.99999976</R11>
+          <R12>0.00070938375</R12>
+          <R20>-0.001313235</R20>
+          <R21>-0.0007095124</R21>
+          <R22>0.99999887</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">true</bool>
+        <Color3uint8 name="Color3uint8">16764057</Color3uint8>
+        <float name="Elasticity">0.5</float>
+        <token name="formFactorRaw">0</token>
+        <float name="Friction">0.3</float>
+        <float name="FrontParamA">-0.5</float>
+        <float name="FrontParamB">0.5</float>
+        <token name="FrontSurface">0</token>
+        <token name="FrontSurfaceInput">0</token>
+        <float name="LeftParamA">-0.5</float>
+        <float name="LeftParamB">0.5</float>
+        <token name="LeftSurface">0</token>
+        <token name="LeftSurfaceInput">0</token>
+        <bool name="Locked">false</bool>
+        <token name="Material">256</token>
+        <float name="Reflectance">0</float>
+        <float name="RightParamA">-0.5</float>
+        <float name="RightParamB">0.5</float>
+        <token name="RightSurface">0</token>
+        <token name="RightSurfaceInput">0</token>
+        <Vector3 name="RotVelocity">
           <X>0</X>
-          <Y>3</Y>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+        <token name="shape">1</token>
+        <Vector3 name="size">
+          <X>2</X>
+          <Y>1</Y>
+          <Z>1</Z>
+        </Vector3>
+        <float name="TopParamA">-0.5</float>
+        <float name="TopParamB">0.5</float>
+        <token name="TopSurface">0</token>
+        <token name="TopSurfaceInput">0</token>
+        <float name="Transparency">0</float>
+        <Vector3 name="Velocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+      </Properties>
+      <Item class="SpecialMesh" referent="5">
+        <Properties>
+          <string name="Name">Mesh</string>
+          <bool name="archivable">true</bool>
+          <token name="LODX">2</token>
+          <token name="LODY">2</token>
+          <Content name="MeshContent">
+            <null>
+            </null>
+          </Content>
+          <token name="MeshType">0</token>
+          <Vector3 name="Offset">
+            <X>0</X>
+            <Y>0</Y>
+            <Z>0</Z>
+          </Vector3>
+          <Vector3 name="Scale">
+            <X>1.25</X>
+            <Y>1.25</Y>
+            <Z>1.25</Z>
+          </Vector3>
+          <Content name="TextureContent">
+            <null>
+            </null>
+          </Content>
+          <Vector3 name="VertexColor">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+      <Item class="Decal" referent="6">
+        <Properties>
+          <string name="Name">face</string>
+          <bool name="archivable">true</bool>
+          <token name="Face">5</token>
+          <float name="Shiny">20</float>
+          <float name="Specular">0</float>
+          <Content name="TextureContent">
+            <uri>http://www.roblox.com/asset/?id=7317606</uri>
+          </Content>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="7">
+      <Properties>
+        <string name="Name">Torso</string>
+        <bool name="Anchored">false</bool>
+        <bool name="archivable">true</bool>
+        <float name="BackParamA">-0.5</float>
+        <float name="BackParamB">0.5</float>
+        <token name="BackSurface">0</token>
+        <token name="BackSurfaceInput">0</token>
+        <float name="BottomParamA">-0.5</float>
+        <float name="BottomParamB">0.5</float>
+        <token name="BottomSurface">4</token>
+        <token name="BottomSurfaceInput">0</token>
+        <CoordinateFrame name="CFrame">
+          <X>36.00002</X>
+          <Y>4.09907</Y>
+          <Z>-40.166904</Z>
+          <R00>0.9999991</R00>
+          <R01>0.00009747156</R01>
+          <R02>0.0013133044</R02>
+          <R10>-0.00009840326</R10>
+          <R11>0.99999976</R11>
+          <R12>0.00070938375</R12>
+          <R20>-0.001313235</R20>
+          <R21>-0.0007095124</R21>
+          <R22>0.99999887</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">true</bool>
+        <Color3uint8 name="Color3uint8">16764057</Color3uint8>
+        <float name="Elasticity">0.5</float>
+        <token name="formFactorRaw">0</token>
+        <float name="Friction">0.3</float>
+        <float name="FrontParamA">-0.5</float>
+        <float name="FrontParamB">0.5</float>
+        <token name="FrontSurface">0</token>
+        <token name="FrontSurfaceInput">0</token>
+        <float name="LeftParamA">0</float>
+        <float name="LeftParamB">0</float>
+        <token name="LeftSurface">2</token>
+        <token name="LeftSurfaceInput">0</token>
+        <bool name="Locked">false</bool>
+        <token name="Material">256</token>
+        <float name="Reflectance">0</float>
+        <float name="RightParamA">0</float>
+        <float name="RightParamB">0</float>
+        <token name="RightSurface">2</token>
+        <token name="RightSurfaceInput">0</token>
+        <Vector3 name="RotVelocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+        <token name="shape">1</token>
+        <Vector3 name="size">
+          <X>2</X>
+          <Y>2</Y>
+          <Z>1</Z>
+        </Vector3>
+        <float name="TopParamA">-0.5</float>
+        <float name="TopParamB">0.5</float>
+        <token name="TopSurface">3</token>
+        <token name="TopSurfaceInput">0</token>
+        <float name="Transparency">0</float>
+        <Vector3 name="Velocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+      </Properties>
+      <Item class="Decal" referent="8">
+        <Properties>
+          <string name="Name">roblox</string>
+          <bool name="archivable">true</bool>
+          <token name="Face">5</token>
+          <float name="Shiny">20</float>
+          <float name="Specular">0</float>
+          <Content name="TextureContent">
+            <null>
+            </null>
+          </Content>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Weld" referent="9">
+        <Properties>
+          <string name="Name">Weld</string>
+          <bool name="archivable">true</bool>
+          <CoordinateFrame name="C0">
+            <X>0</X>
+            <Y>0</Y>
+            <Z>0</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <CoordinateFrame name="C1">
+            <X>0</X>
+            <Y>-1.8000002</Y>
+            <Z>0</Z>
+            <R00>0.9999999</R00>
+            <R01>-0.0000000000000000000000000028272775</R01>
+            <R02>-0.000000000000000000000000000000000000000005898</R02>
+            <R10>-0.0000000000000000000000000028272775</R10>
+            <R11>1</R11>
+            <R12>-0.0000000000000000000000000016155871</R12>
+            <R20>-0.000000000000000000000000000000000000000005898</R20>
+            <R21>-0.0000000000000000000000000016155871</R21>
+            <R22>0.9999999</R22>
+          </CoordinateFrame>
+          <Ref name="Part0">7</Ref>
+          <Ref name="Part1">10</Ref>
+        </Properties>
+      </Item>
+      <Item class="Motor6D" referent="11">
+        <Properties>
+          <string name="Name">Neck</string>
+          <CoordinateFrame name="C0">
+            <X>0</X>
+            <Y>1</Y>
+            <Z>0</Z>
+            <R00>-1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>0</R11>
+            <R12>1</R12>
+            <R20>0</R20>
+            <R21>1</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <CoordinateFrame name="C1">
+            <X>0.000002</X>
+            <Y>-0.5</Y>
+            <Z>0.000002</Z>
+            <R00>-1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>0</R11>
+            <R12>1</R12>
+            <R20>0</R20>
+            <R21>1</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <Ref name="Part0">7</Ref>
+          <Ref name="Part1">4</Ref>
+        </Properties>
+      </Item>
+      <Item class="Motor6D" referent="12">
+        <Properties>
+          <string name="Name">Right Shoulder</string>
+          <CoordinateFrame name="C0">
+            <X>1</X>
+            <Y>0.5</Y>
+            <Z>0</Z>
+            <R00>0</R00>
+            <R01>0</R01>
+            <R02>1</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-1</R20>
+            <R21>0</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <CoordinateFrame name="C1">
+            <X>-0.499996</X>
+            <Y>0.5</Y>
+            <Z>-0.000002</Z>
+            <R00>0</R00>
+            <R01>0</R01>
+            <R02>1</R02>
+            <R10>0.490928</R10>
+            <R11>0.8712</R11>
+            <R12>0</R12>
+            <R20>-0.8712</R20>
+            <R21>0.490929</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <Ref name="Part0">7</Ref>
+          <Ref name="Part1">13</Ref>
+        </Properties>
+      </Item>
+      <Item class="Motor6D" referent="14">
+        <Properties>
+          <string name="Name">Left Shoulder</string>
+          <CoordinateFrame name="C0">
+            <X>-1</X>
+            <Y>0.5</Y>
+            <Z>0</Z>
+            <R00>0</R00>
+            <R01>0</R01>
+            <R02>-1</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>1</R20>
+            <R21>0</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <CoordinateFrame name="C1">
+            <X>0.499999</X>
+            <Y>0.499998</Y>
+            <Z>-0.000003</Z>
+            <R00>0</R00>
+            <R01>0</R01>
+            <R02>-1</R02>
+            <R10>0.490928</R10>
+            <R11>0.8712</R11>
+            <R12>0</R12>
+            <R20>0.8712</R20>
+            <R21>-0.490929</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <Ref name="Part0">7</Ref>
+          <Ref name="Part1">15</Ref>
+        </Properties>
+      </Item>
+      <Item class="Motor6D" referent="16">
+        <Properties>
+          <string name="Name">Right Hip</string>
+          <CoordinateFrame name="C0">
+            <X>0.5</X>
+            <Y>-1</Y>
+            <Z>0</Z>
+            <R00>0</R00>
+            <R01>0</R01>
+            <R02>1</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-1</R20>
+            <R21>0</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <CoordinateFrame name="C1">
+            <X>0.000004</X>
+            <Y>0.999999</Y>
+            <Z>-0.000003</Z>
+            <R00>0</R00>
+            <R01>0</R01>
+            <R02>1</R02>
+            <R10>-0.355225</R10>
+            <R11>0.934781</R11>
+            <R12>0</R12>
+            <R20>-0.93478</R20>
+            <R21>-0.355225</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <Ref name="Part0">7</Ref>
+          <Ref name="Part1">17</Ref>
+        </Properties>
+      </Item>
+      <Item class="Motor6D" referent="18">
+        <Properties>
+          <string name="Name">Left Hip</string>
+          <CoordinateFrame name="C0">
+            <X>-0.5</X>
+            <Y>-1</Y>
+            <Z>0</Z>
+            <R00>0</R00>
+            <R01>0</R01>
+            <R02>-1</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>1</R20>
+            <R21>0</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <CoordinateFrame name="C1">
+            <X>0</X>
+            <Y>1.000001</Y>
+            <Z>-0.000002</Z>
+            <R00>0</R00>
+            <R01>0</R01>
+            <R02>-1</R02>
+            <R10>-0.355225</R10>
+            <R11>0.934781</R11>
+            <R12>0</R12>
+            <R20>0.934781</R20>
+            <R21>0.355225</R21>
+            <R22>0</R22>
+          </CoordinateFrame>
+          <Ref name="Part0">7</Ref>
+          <Ref name="Part1">19</Ref>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="15">
+      <Properties>
+        <string name="Name">Left Arm</string>
+        <bool name="Anchored">false</bool>
+        <bool name="archivable">true</bool>
+        <float name="BackParamA">-0.5</float>
+        <float name="BackParamB">0.5</float>
+        <token name="BackSurface">0</token>
+        <token name="BackSurfaceInput">0</token>
+        <float name="BottomParamA">-0.5</float>
+        <float name="BottomParamB">0.5</float>
+        <token name="BottomSurface">4</token>
+        <token name="BottomSurfaceInput">0</token>
+        <CoordinateFrame name="CFrame">
+          <X>34.499706</X>
+          <Y>4.1634436</Y>
+          <Z>-40.41044</Z>
+          <R00>0.999999</R00>
+          <R01>0.0007296556</R01>
+          <R02>0.0010962988</R02>
+          <R10>-0.000098403245</R10>
+          <R11>0.87154794</R11>
+          <R12>-0.49031037</R12>
+          <R20>-0.0013132349</R20>
+          <R21>0.49030972</R21>
+          <R22>0.87154704</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">16764057</Color3uint8>
+        <float name="Elasticity">0.5</float>
+        <token name="formFactorRaw">0</token>
+        <float name="Friction">0.3</float>
+        <float name="FrontParamA">-0.5</float>
+        <float name="FrontParamB">0.5</float>
+        <token name="FrontSurface">0</token>
+        <token name="FrontSurfaceInput">0</token>
+        <float name="LeftParamA">-0.5</float>
+        <float name="LeftParamB">0.5</float>
+        <token name="LeftSurface">0</token>
+        <token name="LeftSurfaceInput">0</token>
+        <bool name="Locked">false</bool>
+        <token name="Material">256</token>
+        <float name="Reflectance">0</float>
+        <float name="RightParamA">-0.5</float>
+        <float name="RightParamB">0.5</float>
+        <token name="RightSurface">0</token>
+        <token name="RightSurfaceInput">0</token>
+        <Vector3 name="RotVelocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+        <token name="shape">1</token>
+        <Vector3 name="size">
+          <X>1</X>
+          <Y>2</Y>
+          <Z>1</Z>
+        </Vector3>
+        <float name="TopParamA">-0.5</float>
+        <float name="TopParamB">0.5</float>
+        <token name="TopSurface">3</token>
+        <token name="TopSurfaceInput">0</token>
+        <float name="Transparency">0</float>
+        <Vector3 name="Velocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="13">
+      <Properties>
+        <string name="Name">Right Arm</string>
+        <bool name="Anchored">false</bool>
+        <bool name="archivable">true</bool>
+        <float name="BackParamA">-0.5</float>
+        <float name="BackParamB">0.5</float>
+        <token name="BackSurface">0</token>
+        <token name="BackSurfaceInput">0</token>
+        <float name="BottomParamA">-0.5</float>
+        <float name="BottomParamB">0.5</float>
+        <token name="BottomSurface">4</token>
+        <token name="BottomSurfaceInput">0</token>
+        <CoordinateFrame name="CFrame">
+          <X>37.500343</X>
+          <Y>4.163497</Y>
+          <Z>-39.923454</Z>
+          <R00>0.999999</R00>
+          <R01>-0.00055982126</R01>
+          <R02>0.001192002</R02>
+          <R10>-0.000098403245</R10>
+          <R11>0.8708514</R11>
+          <R12>0.4915464</R12>
+          <R20>-0.0013132349</R20>
+          <R21>-0.49154598</R21>
+          <R22>0.8708504</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">16764057</Color3uint8>
+        <float name="Elasticity">0.5</float>
+        <token name="formFactorRaw">0</token>
+        <float name="Friction">0.3</float>
+        <float name="FrontParamA">-0.5</float>
+        <float name="FrontParamB">0.5</float>
+        <token name="FrontSurface">0</token>
+        <token name="FrontSurfaceInput">0</token>
+        <float name="LeftParamA">-0.5</float>
+        <float name="LeftParamB">0.5</float>
+        <token name="LeftSurface">0</token>
+        <token name="LeftSurfaceInput">0</token>
+        <bool name="Locked">false</bool>
+        <token name="Material">256</token>
+        <float name="Reflectance">0</float>
+        <float name="RightParamA">-0.5</float>
+        <float name="RightParamB">0.5</float>
+        <token name="RightSurface">0</token>
+        <token name="RightSurfaceInput">0</token>
+        <Vector3 name="RotVelocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+        <token name="shape">1</token>
+        <Vector3 name="size">
+          <X>1</X>
+          <Y>2</Y>
+          <Z>1</Z>
+        </Vector3>
+        <float name="TopParamA">-0.5</float>
+        <float name="TopParamB">0.5</float>
+        <token name="TopSurface">3</token>
+        <token name="TopSurfaceInput">0</token>
+        <float name="Transparency">0</float>
+        <Vector3 name="Velocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="19">
+      <Properties>
+        <string name="Name">Left Leg</string>
+        <bool name="Anchored">false</bool>
+        <bool name="archivable">true</bool>
+        <float name="BackParamA">-0.5</float>
+        <float name="BackParamB">0.5</float>
+        <token name="BackSurface">0</token>
+        <token name="BackSurfaceInput">0</token>
+        <float name="BottomParamA">-0.5</float>
+        <float name="BottomParamB">0.5</float>
+        <token name="BottomSurface">0</token>
+        <token name="BottomSurfaceInput">0</token>
+        <CoordinateFrame name="CFrame">
+          <X>35.500298</X>
+          <Y>2.1645908</Y>
+          <Z>-39.809647</Z>
+          <R00>0.999999</R00>
+          <R01>-0.00037540458</R01>
+          <R02>0.001262272</R02>
+          <R10>-0.000098403245</R10>
+          <R11>0.9345284</R11>
+          <R12>0.3558885</R12>
+          <R20>-0.0013132349</R20>
+          <R21>-0.35588828</R21>
+          <R22>0.93452746</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">16764057</Color3uint8>
+        <float name="Elasticity">0.5</float>
+        <token name="formFactorRaw">0</token>
+        <float name="Friction">0.3</float>
+        <float name="FrontParamA">-0.5</float>
+        <float name="FrontParamB">0.5</float>
+        <token name="FrontSurface">0</token>
+        <token name="FrontSurfaceInput">0</token>
+        <float name="LeftParamA">-0.5</float>
+        <float name="LeftParamB">0.5</float>
+        <token name="LeftSurface">0</token>
+        <token name="LeftSurfaceInput">0</token>
+        <bool name="Locked">false</bool>
+        <token name="Material">256</token>
+        <float name="Reflectance">0</float>
+        <float name="RightParamA">-0.5</float>
+        <float name="RightParamB">0.5</float>
+        <token name="RightSurface">0</token>
+        <token name="RightSurfaceInput">0</token>
+        <Vector3 name="RotVelocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+        <token name="shape">1</token>
+        <Vector3 name="size">
+          <X>1</X>
+          <Y>2</Y>
+          <Z>1</Z>
+        </Vector3>
+        <float name="TopParamA">-0.5</float>
+        <float name="TopParamB">0.5</float>
+        <token name="TopSurface">3</token>
+        <token name="TopSurfaceInput">0</token>
+        <float name="Transparency">0</float>
+        <Vector3 name="Velocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="17">
+      <Properties>
+        <string name="Name">Right Leg</string>
+        <bool name="Anchored">false</bool>
+        <bool name="archivable">true</bool>
+        <float name="BackParamA">-0.5</float>
+        <float name="BackParamB">0.5</float>
+        <token name="BackSurface">0</token>
+        <token name="BackSurfaceInput">0</token>
+        <float name="BottomParamA">-0.5</float>
+        <float name="BottomParamB">0.5</float>
+        <token name="BottomSurface">0</token>
+        <token name="BottomSurfaceInput">0</token>
+        <CoordinateFrame name="CFrame">
+          <X>36.49936</X>
+          <Y>2.1639888</Y>
+          <Z>-40.52141</Z>
+          <R00>0.999999</R00>
+          <R01>0.00055763364</R01>
+          <R02>0.0011930233</R02>
+          <R10>-0.000098403245</R10>
+          <R11>0.9350324</R11>
+          <R12>-0.35456222</R12>
+          <R20>-0.0013132349</R20>
+          <R21>0.35456178</R21>
+          <R22>0.9350315</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">16764057</Color3uint8>
+        <float name="Elasticity">0.5</float>
+        <token name="formFactorRaw">0</token>
+        <float name="Friction">0.3</float>
+        <float name="FrontParamA">-0.5</float>
+        <float name="FrontParamB">0.5</float>
+        <token name="FrontSurface">0</token>
+        <token name="FrontSurfaceInput">0</token>
+        <float name="LeftParamA">-0.5</float>
+        <float name="LeftParamB">0.5</float>
+        <token name="LeftSurface">0</token>
+        <token name="LeftSurfaceInput">0</token>
+        <bool name="Locked">false</bool>
+        <token name="Material">256</token>
+        <float name="Reflectance">0</float>
+        <float name="RightParamA">-0.5</float>
+        <float name="RightParamB">0.5</float>
+        <token name="RightSurface">0</token>
+        <token name="RightSurfaceInput">0</token>
+        <Vector3 name="RotVelocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+        <token name="shape">1</token>
+        <Vector3 name="size">
+          <X>1</X>
+          <Y>2</Y>
+          <Z>1</Z>
+        </Vector3>
+        <float name="TopParamA">-0.5</float>
+        <float name="TopParamB">0.5</float>
+        <token name="TopSurface">3</token>
+        <token name="TopSurfaceInput">0</token>
+        <float name="Transparency">0</float>
+        <Vector3 name="Velocity">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+        </Vector3>
+      </Properties>
+    </Item>
+    <Item class="Hat" referent="20">
+      <Properties>
+        <string name="Name">NerdHair</string>
+        <bool name="archivable">true</bool>
+        <CoordinateFrame name="AttachmentPoint">
+          <X>0</X>
+          <Y>0.2</Y>
           <Z>0</Z>
           <R00>1</R00>
           <R01>0</R01>
@@ -23,13 +746,137 @@
           <R21>0</R21>
           <R22>1</R22>
         </CoordinateFrame>
+      </Properties>
+      <Item class="Part" referent="10">
+        <Properties>
+          <string name="Name">Handle</string>
+          <bool name="Anchored">false</bool>
+          <bool name="archivable">true</bool>
+          <float name="BackParamA">-0.5</float>
+          <float name="BackParamB">0.5</float>
+          <token name="BackSurface">0</token>
+          <token name="BackSurfaceInput">0</token>
+          <float name="BottomParamA">-0.5</float>
+          <float name="BottomParamB">0.5</float>
+          <token name="BottomSurface">0</token>
+          <token name="BottomSurfaceInput">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>36.000195</X>
+            <Y>5.89907</Y>
+            <Z>-40.168182</Z>
+            <R00>0.999999</R00>
+            <R01>0.00009747156</R01>
+            <R02>0.0013133043</R02>
+            <R10>-0.000098403245</R10>
+            <R11>0.99999976</R11>
+            <R12>0.0007093837</R12>
+            <R20>-0.0013132349</R20>
+            <R21>-0.0007095124</R21>
+            <R22>0.99999875</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">10724005</Color3uint8>
+          <float name="Elasticity">0.5</float>
+          <token name="formFactorRaw">0</token>
+          <float name="Friction">0.3</float>
+          <float name="FrontParamA">-0.5</float>
+          <float name="FrontParamB">0.5</float>
+          <token name="FrontSurface">0</token>
+          <token name="FrontSurfaceInput">0</token>
+          <float name="LeftParamA">-0.5</float>
+          <float name="LeftParamB">0.5</float>
+          <token name="LeftSurface">0</token>
+          <token name="LeftSurfaceInput">0</token>
+          <bool name="Locked">true</bool>
+          <token name="Material">256</token>
+          <float name="Reflectance">0</float>
+          <float name="RightParamA">-0.5</float>
+          <float name="RightParamB">0.5</float>
+          <token name="RightSurface">0</token>
+          <token name="RightSurfaceInput">0</token>
+          <Vector3 name="RotVelocity">
+            <X>0</X>
+            <Y>0</Y>
+            <Z>0</Z>
+          </Vector3>
+          <token name="shape">1</token>
+          <Vector3 name="size">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+          <float name="TopParamA">-0.5</float>
+          <float name="TopParamB">0.5</float>
+          <token name="TopSurface">0</token>
+          <token name="TopSurfaceInput">0</token>
+          <float name="Transparency">0</float>
+          <Vector3 name="Velocity">
+            <X>0</X>
+            <Y>0</Y>
+            <Z>0</Z>
+          </Vector3>
+        </Properties>
+        <Item class="SpecialMesh" referent="21">
+          <Properties>
+            <string name="Name">Mesh</string>
+            <bool name="archivable">true</bool>
+            <token name="LODX">2</token>
+            <token name="LODY">2</token>
+            <Content name="MeshContent">
+              <uri>http://www.roblox.com/asset/?id=29938421</uri>
+            </Content>
+            <token name="MeshType">5</token>
+            <Vector3 name="Offset">
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+            </Vector3>
+            <Vector3 name="Scale">
+              <X>1</X>
+              <Y>1</Y>
+              <Z>1</Z>
+            </Vector3>
+            <Content name="TextureContent">
+              <uri>http://www.roblox.com/asset/?id=29938532</uri>
+            </Content>
+            <Vector3 name="VertexColor">
+              <X>1</X>
+              <Y>1</Y>
+              <Z>1</Z>
+            </Vector3>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Humanoid" referent="22">
+      <Properties>
+        <string name="Name">Humanoid</string>
+        <bool name="archivable">true</bool>
+        <float name="Health">100</float>
+        <float name="MaxHealth">100</float>
+        <token name="RigType">0</token>
+        <float name="WalkSpeed">16</float>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="1">
+      <Properties>
+        <string name="Name">HumanoidRootPart</string>
+        <bool name="Anchored">false</bool>
+        <CoordinateFrame name="CFrame">
+          <X>36.00002</X>
+          <Y>4.09907</Y>
+          <Z>-40.166904</Z>
+          <R00>0.999999</R00>
+          <R01>0.000097</R01>
+          <R02>0.001313</R02>
+          <R10>-0.000098</R10>
+          <R11>1</R11>
+          <R12>0.000709</R12>
+          <R20>-0.001313</R20>
+          <R21>-0.00071</R21>
+          <R22>0.999999</R22>
+        </CoordinateFrame>
         <bool name="CanCollide">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CanTouch">false</bool>
-        <Color3uint8 name="Color3uint8">2631730</Color3uint8>
-        <bool name="Massless">false</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
         <Vector3 name="size">
           <X>2</X>
           <Y>2</Y>
@@ -37,7 +884,7 @@
         </Vector3>
         <float name="Transparency">1</float>
       </Properties>
-      <Item class="Motor6D" referent="2">
+      <Item class="Motor6D" referent="23">
         <Properties>
           <string name="Name">RootJoint</string>
           <CoordinateFrame name="C0">
@@ -69,675 +916,9 @@
             <R22>0</R22>
           </CoordinateFrame>
           <Ref name="Part0">1</Ref>
-          <Ref name="Part1">3</Ref>
-        </Properties>
-      </Item>
-    </Item>
-    <Item class="Part" referent="3">
-      <Properties>
-        <string name="Name">Torso</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>0</X>
-          <Y>3</Y>
-          <Z>0</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">true</bool>
-        <bool name="CanQuery">true</bool>
-        <bool name="CanTouch">true</bool>
-        <Color3uint8 name="Color3uint8">4425915</Color3uint8>
-        <bool name="Massless">false</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>2</X>
-          <Y>2</Y>
-          <Z>1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-      <Item class="Motor6D" referent="4">
-        <Properties>
-          <string name="Name">Neck</string>
-          <CoordinateFrame name="C0">
-            <X>0</X>
-            <Y>1</Y>
-            <Z>0</Z>
-            <R00>-1</R00>
-            <R01>0</R01>
-            <R02>0</R02>
-            <R10>0</R10>
-            <R11>0</R11>
-            <R12>1</R12>
-            <R20>0</R20>
-            <R21>1</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <CoordinateFrame name="C1">
-            <X>0</X>
-            <Y>-0.5</Y>
-            <Z>0</Z>
-            <R00>-1</R00>
-            <R01>0</R01>
-            <R02>0</R02>
-            <R10>0</R10>
-            <R11>0</R11>
-            <R12>1</R12>
-            <R20>0</R20>
-            <R21>1</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <Ref name="Part0">3</Ref>
-          <Ref name="Part1">5</Ref>
-        </Properties>
-      </Item>
-      <Item class="Motor6D" referent="6">
-        <Properties>
-          <string name="Name">Right Shoulder</string>
-          <CoordinateFrame name="C0">
-            <X>1</X>
-            <Y>0.5</Y>
-            <Z>0</Z>
-            <R00>0</R00>
-            <R01>0</R01>
-            <R02>1</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>-1</R20>
-            <R21>0</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <CoordinateFrame name="C1">
-            <X>-0.5</X>
-            <Y>0.5</Y>
-            <Z>0</Z>
-            <R00>0</R00>
-            <R01>0</R01>
-            <R02>1</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>-1</R20>
-            <R21>0</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <Ref name="Part0">3</Ref>
           <Ref name="Part1">7</Ref>
         </Properties>
       </Item>
-      <Item class="Motor6D" referent="8">
-        <Properties>
-          <string name="Name">Left Shoulder</string>
-          <CoordinateFrame name="C0">
-            <X>-1</X>
-            <Y>0.5</Y>
-            <Z>0</Z>
-            <R00>0</R00>
-            <R01>0</R01>
-            <R02>-1</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>1</R20>
-            <R21>0</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <CoordinateFrame name="C1">
-            <X>0.5</X>
-            <Y>0.5</Y>
-            <Z>0</Z>
-            <R00>0</R00>
-            <R01>0</R01>
-            <R02>-1</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>1</R20>
-            <R21>0</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <Ref name="Part0">3</Ref>
-          <Ref name="Part1">9</Ref>
-        </Properties>
-      </Item>
-      <Item class="Motor6D" referent="10">
-        <Properties>
-          <string name="Name">Right Hip</string>
-          <CoordinateFrame name="C0">
-            <X>1</X>
-            <Y>-1</Y>
-            <Z>0</Z>
-            <R00>0</R00>
-            <R01>0</R01>
-            <R02>1</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>-1</R20>
-            <R21>0</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <CoordinateFrame name="C1">
-            <X>0.5</X>
-            <Y>1</Y>
-            <Z>0</Z>
-            <R00>0</R00>
-            <R01>0</R01>
-            <R02>1</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>-1</R20>
-            <R21>0</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <Ref name="Part0">3</Ref>
-          <Ref name="Part1">11</Ref>
-        </Properties>
-      </Item>
-      <Item class="Motor6D" referent="12">
-        <Properties>
-          <string name="Name">Left Hip</string>
-          <CoordinateFrame name="C0">
-            <X>-1</X>
-            <Y>-1</Y>
-            <Z>0</Z>
-            <R00>0</R00>
-            <R01>0</R01>
-            <R02>-1</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>1</R20>
-            <R21>0</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <CoordinateFrame name="C1">
-            <X>-0.5</X>
-            <Y>1</Y>
-            <Z>0</Z>
-            <R00>0</R00>
-            <R01>0</R01>
-            <R02>-1</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>1</R20>
-            <R21>0</R21>
-            <R22>0</R22>
-          </CoordinateFrame>
-          <Ref name="Part0">3</Ref>
-          <Ref name="Part1">13</Ref>
-        </Properties>
-      </Item>
-    </Item>
-    <Item class="Part" referent="5">
-      <Properties>
-        <string name="Name">Head</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>0</X>
-          <Y>4.5</Y>
-          <Z>0</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">true</bool>
-        <bool name="CanQuery">true</bool>
-        <bool name="CanTouch">true</bool>
-        <Color3uint8 name="Color3uint8">13147769</Color3uint8>
-        <bool name="Massless">false</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>2</X>
-          <Y>1</Y>
-          <Z>1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="7">
-      <Properties>
-        <string name="Name">Right Arm</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>1.5</X>
-          <Y>3</Y>
-          <Z>0</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">true</bool>
-        <bool name="CanQuery">true</bool>
-        <bool name="CanTouch">true</bool>
-        <Color3uint8 name="Color3uint8">13147769</Color3uint8>
-        <bool name="Massless">false</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>1</X>
-          <Y>2</Y>
-          <Z>1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="9">
-      <Properties>
-        <string name="Name">Left Arm</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>-1.5</X>
-          <Y>3</Y>
-          <Z>0</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">true</bool>
-        <bool name="CanQuery">true</bool>
-        <bool name="CanTouch">true</bool>
-        <Color3uint8 name="Color3uint8">13147769</Color3uint8>
-        <bool name="Massless">false</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>1</X>
-          <Y>2</Y>
-          <Z>1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="11">
-      <Properties>
-        <string name="Name">Right Leg</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>0.5</X>
-          <Y>1</Y>
-          <Z>0</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">true</bool>
-        <bool name="CanQuery">true</bool>
-        <bool name="CanTouch">true</bool>
-        <Color3uint8 name="Color3uint8">2631730</Color3uint8>
-        <bool name="Massless">false</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>1</X>
-          <Y>2</Y>
-          <Z>1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="13">
-      <Properties>
-        <string name="Name">Left Leg</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>-0.5</X>
-          <Y>1</Y>
-          <Z>0</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">true</bool>
-        <bool name="CanQuery">true</bool>
-        <bool name="CanTouch">true</bool>
-        <Color3uint8 name="Color3uint8">2631730</Color3uint8>
-        <bool name="Massless">false</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>1</X>
-          <Y>2</Y>
-          <Z>1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="Humanoid" referent="14">
-      <Properties>
-        <string name="Name">Humanoid</string>
-        <float name="Health">1150</float>
-        <float name="MaxHealth">1150</float>
-        <token name="RigType">0</token>
-      </Properties>
-      <Item class="Animator" referent="15">
-        <Properties>
-          <string name="Name">Animator</string>
-        </Properties>
-      </Item>
-    </Item>
-    <Item class="Part" referent="16">
-      <Properties>
-        <string name="Name">Chest emblem</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>0</X>
-          <Y>3.2</Y>
-          <Z>-0.53</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CanTouch">false</bool>
-        <Color3uint8 name="Color3uint8">2435121</Color3uint8>
-        <bool name="Massless">true</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>0.72</X>
-          <Y>0.65</Y>
-          <Z>0.12</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="WeldConstraint" referent="17">
-      <Properties>
-        <string name="Name">Chest emblemWeld</string>
-        <Ref name="Part0Internal">3</Ref>
-        <Ref name="Part1Internal">16</Ref>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="18">
-      <Properties>
-        <string name="Name">Starfleet badge</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>-0.57</X>
-          <Y>3.51</Y>
-          <Z>-0.56</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CanTouch">false</bool>
-        <Color3uint8 name="Color3uint8">2435121</Color3uint8>
-        <bool name="Massless">true</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>0.25</X>
-          <Y>0.4</Y>
-          <Z>0.13</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="WeldConstraint" referent="19">
-      <Properties>
-        <string name="Name">Starfleet badgeWeld</string>
-        <Ref name="Part0Internal">3</Ref>
-        <Ref name="Part1Internal">18</Ref>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="20">
-      <Properties>
-        <string name="Name">Pointed ear</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>-1.02</X>
-          <Y>4.68</Y>
-          <Z>0</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CanTouch">false</bool>
-        <Color3uint8 name="Color3uint8">13147769</Color3uint8>
-        <bool name="Massless">true</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>0.24</X>
-          <Y>0.48</Y>
-          <Z>0.35</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="WeldConstraint" referent="21">
-      <Properties>
-        <string name="Name">Pointed earWeld</string>
-        <Ref name="Part0Internal">5</Ref>
-        <Ref name="Part1Internal">20</Ref>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="22">
-      <Properties>
-        <string name="Name">Pointed ear</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>1.02</X>
-          <Y>4.68</Y>
-          <Z>0</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CanTouch">false</bool>
-        <Color3uint8 name="Color3uint8">13147769</Color3uint8>
-        <bool name="Massless">true</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>0.24</X>
-          <Y>0.48</Y>
-          <Z>0.35</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="WeldConstraint" referent="23">
-      <Properties>
-        <string name="Name">Pointed earWeld</string>
-        <Ref name="Part0Internal">5</Ref>
-        <Ref name="Part1Internal">22</Ref>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="24">
-      <Properties>
-        <string name="Name">Eye</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>-0.42</X>
-          <Y>4.64</Y>
-          <Z>-0.53</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CanTouch">false</bool>
-        <Color3uint8 name="Color3uint8">1513762</Color3uint8>
-        <bool name="Massless">true</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>0.17</X>
-          <Y>0.17</Y>
-          <Z>0.1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="WeldConstraint" referent="25">
-      <Properties>
-        <string name="Name">EyeWeld</string>
-        <Ref name="Part0Internal">5</Ref>
-        <Ref name="Part1Internal">24</Ref>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="26">
-      <Properties>
-        <string name="Name">Eye</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>0.42</X>
-          <Y>4.64</Y>
-          <Z>-0.53</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CanTouch">false</bool>
-        <Color3uint8 name="Color3uint8">1513762</Color3uint8>
-        <bool name="Massless">true</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>0.17</X>
-          <Y>0.17</Y>
-          <Z>0.1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="WeldConstraint" referent="27">
-      <Properties>
-        <string name="Name">EyeWeld</string>
-        <Ref name="Part0Internal">5</Ref>
-        <Ref name="Part1Internal">26</Ref>
-      </Properties>
-    </Item>
-    <Item class="Part" referent="28">
-      <Properties>
-        <string name="Name">Mouth</string>
-        <bool name="Anchored">false</bool>
-        <CoordinateFrame name="CFrame">
-          <X>0</X>
-          <Y>4.27</Y>
-          <Z>-0.53</Z>
-          <R00>1</R00>
-          <R01>0</R01>
-          <R02>0</R02>
-          <R10>0</R10>
-          <R11>1</R11>
-          <R12>0</R12>
-          <R20>0</R20>
-          <R21>0</R21>
-          <R22>1</R22>
-        </CoordinateFrame>
-        <bool name="CanCollide">false</bool>
-        <bool name="CanQuery">false</bool>
-        <bool name="CanTouch">false</bool>
-        <Color3uint8 name="Color3uint8">5389112</Color3uint8>
-        <bool name="Massless">true</bool>
-        <token name="Material">256</token>
-        <token name="shape">1</token>
-        <Vector3 name="size">
-          <X>0.44</X>
-          <Y>0.08</Y>
-          <Z>0.1</Z>
-        </Vector3>
-        <float name="Transparency">0</float>
-      </Properties>
-    </Item>
-    <Item class="WeldConstraint" referent="29">
-      <Properties>
-        <string name="Name">MouthWeld</string>
-        <Ref name="Part0Internal">5</Ref>
-        <Ref name="Part1Internal">28</Ref>
-      </Properties>
     </Item>
   </Item>
 </roblox>

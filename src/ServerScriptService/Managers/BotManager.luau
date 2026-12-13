@@ -43,6 +43,7 @@ local GameMode = require(ReplicatedStorage.Modules.GameMode)
 local CharacterRegistry = require(ReplicatedStorage.Modules.CharacterRegistry)
 local Combat = require(ReplicatedStorage.Modules.CombatUtils)
 local Showdown = require(ReplicatedStorage.Modules.ShowdownCharacter)
+local Counterattack = require(ReplicatedStorage.Modules.Counterattack)
 local CommonFunctions = require(ServerScriptService.System.CommonFunctions)
 local ServerCharacterManager = require(ServerScriptService.Managers.ServerCharacterManager)
 local PlayerManager = require(ServerScriptService.Managers.PlayerManager)
@@ -170,6 +171,8 @@ local function BotHit(bot, move, target: Model, damage: number, force: Vector3?)
     end
 
     damage = GameMode.ScaleCombatDamage(damage) * Config().DamageScale
+    -- A target inside its Counterattack window sends the hit back at the bot.
+    if Counterattack.TryReflect(target, bot.char, damage) then return false end
     local effects = target:FindFirstChild("Effects")
     local resistance = effects and effects:FindFirstChild("Resistance")
     if resistance then damage /= 0.1 * resistance.Value + 1 end
@@ -191,6 +194,14 @@ local function BotHit(bot, move, target: Model, damage: number, force: Vector3?)
     pcall(CommonFunctions.RigImpulse, root, force and 12 or 1, force or Vector3.zero)
     return true
 end
+
+-- A bot whose own hit was reflected remembers who did it, for kill credit and revenge.
+table.insert(Counterattack.Listeners, function(defender: Model, attacker: Model)
+    local victim = BotManager.Bots[attacker]
+    if victim then
+        victim.lastAttacker, victim.lastHitAt = defender, os.clock()
+    end
+end)
 
 --------------------------------------------------------------------------------
 -- SPAWNING
@@ -539,6 +550,31 @@ local function TryAttack(bot, target: Model?, dist: number, los: boolean, now: n
     if best then UseMove(bot, best, target) end
 end
 
+--[=[
+    Bots use the universal Counterattack too: most often right after taking a hit (to
+    bounce the follow-up), sometimes when their target is in its face and looking at it.
+    Better bots (`Bots.Skill`) counter more.
+]=]
+local function MaybeCounter(bot, now: number)
+    if not Counterattack.IsReady(bot.char) then return end
+    local skill = Config().Skill or 0.6
+    local chance = 0
+    if now - bot.lastHitAt < 0.35 and bot.lastAttacker and Alive(bot.lastAttacker) then
+        chance = 0.6 * skill
+    end
+    local target = bot.target
+    local troot = target and Alive(target) and target:FindFirstChild("HumanoidRootPart")
+    if troot then
+        local offset = bot.root.Position - troot.Position
+        if offset.Magnitude < 9 and offset.Magnitude > 0.1 and troot.CFrame.LookVector:Dot(offset.Unit) > 0.6 then
+            chance = math.max(chance, (Config().CounterChance or 0.12) * skill)
+        end
+    end
+    if chance > 0 and BotManager.Random:NextNumber() < chance then
+        Counterattack.Activate(bot.char)
+    end
+end
+
 local function Think(bot, now: number)
     local pos = bot.root.Position
     local hp = HealthRatio(bot.char)
@@ -559,6 +595,25 @@ local function Think(bot, now: number)
         bot.strafeDir = -bot.strafeDir
         bot.progressAt = now
         bot.roamGoal = nil
+    end
+
+    MaybeCounter(bot, now)
+
+    -- Caught outside the shrinking arena (ArenaStorm): get back in before anything else,
+    -- still swinging at whoever is in the way.
+    local stormCenter, stormRadius = workspace:GetAttribute("StormCenter"), workspace:GetAttribute("StormRadius")
+    if typeof(stormCenter) == "Vector3" and type(stormRadius) == "number"
+        and Flat(pos - stormCenter).Magnitude > stormRadius - 4 then
+        local inward = Flat(stormCenter - pos)
+        local goal = inward.Magnitude > 1 and pos + inward.Unit * math.min(inward.Magnitude, stormRadius * 0.5 + 10) or stormCenter
+        WalkTo(bot, Vector3.new(goal.X, pos.Y, goal.Z), now)
+        if bot.target and Alive(bot.target) then
+            local troot = bot.target:FindFirstChild("HumanoidRootPart")
+            if troot then
+                TryAttack(bot, bot.target, (troot.Position - pos).Magnitude, ClearLine(pos, troot.Position), now)
+            end
+        end
+        return
     end
 
     -- Run when hurt, and come back when healed or when the coast is clear.
@@ -724,7 +779,7 @@ function BotManager.FillRound(humans: number, mode): number
         local ok, bot = pcall(SpawnBot, pool[(i - 1) % #pool + 1], i, mode)
         if ok and bot then
             spawned += 1
-            bot.char:SetAttribute("ShowdownCooldownScale", mode.CooldownScale)
+            bot.char:SetAttribute("ShowdownCooldownScale", mode.CooldownScale * (GameMode.Config.CooldownScale or 1))
             if mode.TeamBattle then
                 local team=GameMode.SmallerTeam(counts,rng)
                 counts[team]+=1
